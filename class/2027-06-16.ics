@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Polylogue//Free live Greek class//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:class-2027-06-16@polylogue.co
+DTSTAMP:20261123T120000Z
+DTSTART:20270616T160000Z
+DTEND:20270616T173000Z
+SUMMARY:Free live Greek class with Giorgos
+DESCRIPTION:Join on Zoom: https://us06web.zoom.us/j/81731991400?pwd=EESLXvB
+ su8lK0apm5jlGJh354nuhBt.1\n\nGrab a pen and paper and find a quiet spot. Y
+ ou'll be speaking!
+LOCATION:https://us06web.zoom.us/j/81731991400?pwd=EESLXvBsu8lK0apm5jlGJh35
+ 4nuhBt.1
+URL:https://us06web.zoom.us/j/81731991400?pwd=EESLXvBsu8lK0apm5jlGJh354nuhB
+ t.1
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Free live Greek class with Giorgos starts in 15 minutes
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
