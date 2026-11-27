@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polylogue — Επανάληψη · Week 1</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; color: #1a1a1a; }
+  #app { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .back-link { font-size: 13px; color: #888; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+  .back-link:hover { color: #1a1a1a; }
+  .deck-tag { font-size: 12px; color: #888; background: #fff; border: 1px solid #e5e5e5; padding: 4px 12px; border-radius: 99px; }
+  .progress-bar { height: 3px; background: #e5e5e5; border-radius: 99px; overflow: hidden; margin-bottom: 1.25rem; }
+  .progress-fill { height: 100%; background: #534AB7; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .counter { text-align: center; font-size: 13px; color: #888; margin-bottom: 1.5rem; letter-spacing: 0.02em; }
+  .counter strong { color: #1a1a1a; font-weight: 600; }
+  .card-scene { perspective: 1200px; margin-bottom: 1rem; cursor: pointer; user-select: none; }
+  .card-inner { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .card-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+  .card-label { font-size: 11px; color: #bbb; letter-spacing: 0.08em; text-transform: uppercase; }
+  .card-text { font-size: 24px; font-weight: 500; color: #1a1a1a; text-align: center; line-height: 1.35; }
+  .card-text.greek { font-size: 26px; }
+  .audio-btn { display: flex; align-items: center; gap: 7px; padding: 7px 16px; border: 1px solid #e0e0e0; border-radius: 99px; background: transparent; color: #888; font-size: 13px; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+  .audio-btn:hover { background: #f5f4f0; color: #555; }
+  .audio-btn.playing { color: #534AB7; border-color: #534AB7; }
+  .tap-hint { text-align: center; font-size: 13px; color: #bbb; margin-bottom: 1rem; height: 20px; }
+  .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .nav-btn { padding: 14px 4px; border-radius: 10px; border: 1px solid #e5e5e5; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; font-family: inherit; color: #1a1a1a; transition: background 0.15s, opacity 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: #f5f4f0; }
+  .nav-btn.primary { background: #534AB7; color: #fff; border-color: #534AB7; }
+  .nav-btn.primary:hover { opacity: 0.9; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .done-screen { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; text-align: center; }
+  .done-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .done-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .action-btn { padding: 11px 28px; border: 1px solid #e0e0e0; border-radius: 10px; background: transparent; color: #1a1a1a; font-size: 14px; font-family: inherit; cursor: pointer; transition: background 0.15s, opacity 0.15s; text-decoration: none; display: inline-block; }
+  .action-btn:hover { background: #f5f4f0; }
+  .action-btn.primary { background: #534AB7; color: #fff; border-color: #534AB7; }
+  .action-btn.primary:hover { opacity: 0.9; }
+  @media (max-width: 400px) { .card-text { font-size: 18px; } .card-text.greek { font-size: 20px; } .card-face { padding: 2rem 1.25rem; min-height: 170px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L4 6l4 4"/></svg>
+      All lessons
+    </a>
+    <span class="deck-tag">Επανάληψη · Week 1</span>
+  </header>
+  <div id="study-view">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="counter"><strong id="current-num">1</strong> of <span id="total-num">0</span></div>
+    <div class="card-scene" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face">
+          <span class="card-label">English</span>
+          <div class="card-text" id="eng-text">—</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label">Greek</span>
+          <div class="card-text greek" id="greek-text">—</div>
+          <button class="audio-btn" id="audio-btn" onclick="event.stopPropagation(); playAudio()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 6H1v4h2l4 3V3L3 6zM11.5 8c0-1.5-.8-2.8-2-3.5v7c1.2-.7 2-2 2-3.5zM14 8c0-2.8-1.6-5.2-4-6.3v1.1C11.8 3.7 13 5.7 13 8s-1.2 4.3-3 5.2v1.1C12.4 13.2 14 10.8 14 8z"/></svg>
+            Listen
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint" id="tap-hint">Tap to reveal the Greek</p>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()" id="prev-btn">← Previous</button>
+      <button class="nav-btn primary" onclick="nextCard()" id="next-btn">Next →</button>
+    </div>
+  </div>
+  <div id="done-view" class="done-screen hidden">
+    <div class="done-title">Deck complete</div>
+    <div class="done-sub">You've gone through all the cards. Practice makes perfect — go again!</div>
+    <div class="btn-row">
+      <button class="action-btn primary" onclick="restart()">Practice again</button>
+      <a href="/" class="action-btn">All lessons</a>
+    </div>
+  </div>
+</div>
+<script>
+const AUDIO_PATH='audio/';
+const CARDS=[{"front": "I look like (open / closed)", "back": "μοιάζω / μοιάσω", "audio": "hypertts-97155be7fa53705665ae184ea672ae8e13a5ec848455b6f7cf129bdd.mp3"}, {"front": "My son looks a lot like his father.", "back": "Ο γιος μου μοιάζει πολύ στον πατέρα του.", "audio": "hypertts-378873f05135c8c208b726d643c110be9e54f7160bcb28d227b39ed6.mp3"}, {"front": "I wear (open / closed)", "back": "φοράω / φορέσω", "audio": "hypertts-e135c0d6a36fe1945cacc391d25d3dd522ab22247ef8dc86a43a5cc0.mp3"}, {"front": "My mum always wears something red.", "back": "Η μαμά μου φοράει πάντα κάτι κόκκινο.", "audio": "hypertts-7e39f8922254adf9ea14194ca0dafa19626def3850cdecfdfe4ffcda.mp3"}, {"front": "I look (+ a describing word) / I show (open / closed)", "back": "δείχνω / δείξω", "audio": "hypertts-2eb204e7c59d3a50c2323b76858c4c1df484dfed927e237ef7779cfe.mp3"}, {"front": "He looks younger than his age.", "back": "Δείχνει πιο νέος από την ηλικία του.", "audio": "hypertts-2ed3572277ce16809bcf1f00c69314d863473eefa78b11a21c1d6825.mp3"}, {"front": "I laugh (open / closed)", "back": "γελάω / γελάσω", "audio": "hypertts-833c39dd2ef06491d67176a79a9d19e5b94cb50b292d582116d3d0f2.mp3"}, {"front": "My daughter laughs at everything!", "back": "Η κόρη μου γελάει με όλα!", "audio": "hypertts-f74710acfd64d3b309a1b64e14280e8cbeb290d9212824d2da8d545d.mp3"}, {"front": "I get angry (open / closed)", "back": "θυμώνω / θυμώσω", "audio": "hypertts-568e437d8baf59153fea7fd4e358aaf22ecfbf4835d51a470e788848.mp3"}, {"front": "My husband gets angry easily in the car!", "back": "Ο άντρας μου θυμώνει εύκολα στο αυτοκίνητο!", "audio": "hypertts-c3284d465415a6f3da2236257dbf871793a33d7773a82629b8e722e5.mp3"}, {"front": "tall / short", "back": "ψηλός / κοντός", "audio": "hypertts-26de0084e8be1cc28ee785b8d6bba3d86dc6bde012811ac63c8b9f7e.mp3"}, {"front": "My grandson is already taller than me!", "back": "Ο εγγονός μου είναι ήδη πιο ψηλός από μένα!", "audio": "hypertts-d230e71a128506bad5fc9937200c9ec1698ac867ce7fabadf66b98aa.mp3"}, {"front": "thin / fuller-figured", "back": "αδύνατος / γεμάτος", "audio": "hypertts-6700318146b74869df71ec50c087eae560133d10757345301a3bf229.mp3"}, {"front": "My sister is thin. I'm a bit fuller. (said by a woman)", "back": "Η αδερφή μου είναι αδύνατη. Εγώ είμαι λίγο πιο γεμάτη.", "audio": "hypertts-69ebe855d4756ead29d37106d0f1cd7aae3414589e2c7dfc39c7d780.mp3"}, {"front": "young / older", "back": "νέος / μεγάλος σε ηλικία", "audio": "hypertts-d1c0aa29e127d7d02ccb8788a649a5a6144751fdea880be4d9ff2b0d.mp3"}, {"front": "My aunt is older but very lively.", "back": "Η θεία μου είναι μεγάλη σε ηλικία αλλά πολύ ζωηρή.", "audio": "hypertts-35d7aea82f2270a97780f4d5ec55719d5ec23a94209bf03d30252164.mp3"}, {"front": "good-looking / beautiful", "back": "όμορφος", "audio": "hypertts-0985a98271de2854a70e5cef957a06d5432047c3c768323ac5a82bf4.mp3"}, {"front": "His wife is very beautiful.", "back": "Η γυναίκα του είναι πολύ όμορφη.", "audio": "hypertts-2af7d57493908cbf0e6e90aab8f86e29822543f877450419b41d34cb.mp3"}, {"front": "blonde / brown / black / grey hair", "back": "ξανθά / καστανά / μαύρα / γκρίζα μαλλιά", "audio": "hypertts-1bea79bbf3bdc3fff8a0496db29cd82b90766acb0dcded774cf92c60.mp3"}, {"front": "When I was young I had black hair. Now I have grey hair! (said by a man)", "back": "Όταν ήμουν νέος είχα μαύρα μαλλιά. Τώρα έχω γκρίζα!", "audio": "hypertts-55d3e7cc05c5a74d9c6a3efa406460365954450b407f96276f9415d5.mp3"}, {"front": "short / long / curly / straight hair", "back": "κοντά / μακριά / σγουρά / ίσια μαλλιά", "audio": "hypertts-9c9bb908d633a1cd1a7d32951e21fa09ee1bd9041ac75afbe8bc079a.mp3"}, {"front": "My granddaughter has long curly hair.", "back": "Η εγγονή μου έχει μακριά σγουρά μαλλιά.", "audio": "hypertts-175cbec4f7cf25e9d5979f1eed79b3cfe9e46f8660bb3129ed5f3f7d.mp3"}, {"front": "bald", "back": "φαλακρός", "audio": "hypertts-cb8102ca71b8defcbe0630557be60255b6845ab023aa3c7701c344c0.mp3"}, {"front": "My brother is bald but he has a beard.", "back": "Ο αδερφός μου είναι φαλακρός αλλά έχει γένια.", "audio": "hypertts-ec923a0efa200714144dfcddc0411ede278ca5adb17009efd8be05d5.mp3"}, {"front": "blue / green / brown eyes", "back": "γαλάζια / πράσινα / καστανά μάτια", "audio": "hypertts-f26ce1423e23f51f13d0072690331aa8d0927416063013c36f39797e.mp3"}, {"front": "The baby has blue eyes like his mum.", "back": "Το μωρό έχει γαλάζια μάτια σαν τη μαμά του.", "audio": "hypertts-2adcdbc9d1679ea992ef045136980a7663f86babe5842ce55b4d1dae.mp3"}, {"front": "the beard / the moustache", "back": "τα γένια / το μουστάκι", "audio": "hypertts-7900a77472ff0ab369de981455036a24c172f48b8a48f2b11039464a.mp3"}, {"front": "My grandad had a big moustache.", "back": "Ο παππούς μου είχε ένα μεγάλο μουστάκι.", "audio": "hypertts-b4edfe6cc255ff76489134e2021c6d7a16b6f7495b5346eb41b6b343.mp3"}, {"front": "the glasses", "back": "τα γυαλιά", "audio": "hypertts-dbc6bafe217b973141c704ce98a2c25eccc4c8aeabf6fc8383f523d5.mp3"}, {"front": "I only wear glasses to read.", "back": "Φοράω γυαλιά μόνο για να διαβάσω.", "audio": "hypertts-42501fae486f093ff7cd36fffd70ab6bbcaa3f7cfca3f63e95ad8cef.mp3"}, {"front": "clever", "back": "έξυπνος", "audio": "hypertts-becd6965dc68f544a80cf9d2775134a53d2f8178d77614d42d86a06b.mp3"}, {"front": "My dog is cleverer than me!", "back": "Ο σκύλος μου είναι πιο έξυπνος από μένα!", "audio": "hypertts-d909385d08d1ac86c4b7a74063ec25e4652f3c54ae3875711838b06c.mp3"}, {"front": "funny / serious", "back": "αστείος / σοβαρός", "audio": "hypertts-75fa6b1734854616a5bcd20ccef3298d04fb8cb0a1518916accbdf23.mp3"}, {"front": "At work he's serious but with his friends he's very funny.", "back": "Στη δουλειά είναι σοβαρός αλλά με τους φίλους του είναι πολύ αστείος.", "audio": "hypertts-4c17400352c4e356f6fd93e282bb96c4f4b565e3239e0de7adc1d3ec.mp3"}, {"front": "quiet / lively", "back": "ήσυχος / ζωηρός", "audio": "hypertts-bb2b5c0f4d86a4e068a05ae9fc38def1321a15b4ea2caa59df2d5cd1.mp3"}, {"front": "The little one is very lively. The older one is quieter. (boys)", "back": "Ο μικρός είναι πολύ ζωηρός. Ο μεγάλος πιο ήσυχος.", "audio": "hypertts-883d238e249eed910af8382969f2f266c6668d51939ec76272a44e10.mp3"}, {"front": "calm / short-tempered", "back": "ήρεμος / νευρικός", "audio": "hypertts-8e69e17b9a62ae95f32c7652a0a352a2b3d867ccf953f0cf4d30dafb.mp3"}, {"front": "My mum is always calm. My dad… not so much!", "back": "Η μαμά μου είναι πάντα ήρεμη. Ο μπαμπάς μου… όχι!", "audio": "hypertts-115b4f5825e553f34c2215d0ab8fceb3506a6a427c52f82e02e16ee8.mp3"}, {"front": "shy / sociable", "back": "ντροπαλός / κοινωνικός", "audio": "hypertts-2cb22f30447079204eca9a513a8a668b96f0217e57c4cca87af4f1fd.mp3"}, {"front": "At first she's a little shy. Then she's very sociable.", "back": "Στην αρχή είναι λίγο ντροπαλή. Μετά είναι πολύ κοινωνική.", "audio": "hypertts-c6390e189e02fae7e9f04d2ebc9d8f876e2c092d41628810e8f98088.mp3"}, {"front": "polite / rude", "back": "ευγενικός / αγενής", "audio": "hypertts-1578f54b3b41d491ec1d07047a77132243acb9360bae3a66a6a0d6e3.mp3"}, {"front": "The waiter was very polite.", "back": "Ο σερβιτόρος ήταν πολύ ευγενικός.", "audio": "hypertts-3a1c18a1aedb14fbf3ef56f467c567c1284ee835395ec71c9fa04c2c.mp3"}, {"front": "patient / impatient", "back": "υπομονετικός / ανυπόμονος", "audio": "hypertts-d29de2306cbaca2d527b00690997c47ae3a8c20d89e9b07d2654692c.mp3"}, {"front": "With kids you have to be patient.", "back": "Με τα παιδιά πρέπει να είσαι υπομονετικός.", "audio": "hypertts-2ed3cab6d63e5c193431edd2b4229babdd7cdb5674a6090055bd2f1e.mp3"}, {"front": "hardworking / lazy", "back": "εργατικός / τεμπέλης", "audio": "hypertts-cce238f3a41d83b5fc81f79d3d0c013b98230e1fb6a9623c77b23b4c.mp3"}, {"front": "My neighbour is very hardworking. I'm a bit lazy! (male neighbour / said by a man)", "back": "Ο γείτονάς μου είναι πολύ εργατικός. Εγώ είμαι λίγο τεμπέλης!", "audio": "hypertts-192a45d7b24cc5857e5c15c48dfb4a02bf7b0936ccc55c1aaaa7d70e.mp3"}, {"front": "generous / selfish", "back": "γενναιόδωρος / εγωιστής", "audio": "hypertts-123a52028d700bd5daedb0f777d5e98af168d695dad768f10f80c22d.mp3"}, {"front": "My uncle is very generous: he's always the one who treats.", "back": "Ο θείος μου είναι πολύ γενναιόδωρος: κερνάει πάντα αυτός.", "audio": "hypertts-878a6dee17cc11be4808f2b58c95ba9275a322ce605c87d2f0b9977b.mp3"}, {"front": "stubborn", "back": "πεισματάρης", "audio": "hypertts-8b69a96f888f6ae576e46167e6b9ab8c6e23bf69d7d6b0fa0ba0dde4.mp3"}, {"front": "My grandmother is stubborn. She never changes her mind!", "back": "Η γιαγιά μου είναι πεισματάρα. Δεν αλλάζει ποτέ γνώμη!", "audio": "hypertts-25ebd72e56551e09400e5ed20cb64bb1675112d8c5673cba198e4df6.mp3"}, {"front": "honest", "back": "ειλικρινής", "audio": "hypertts-9aa58c9ad3ccfef478fab917309264bc76d9fbfb1c58e4a5b4247e3d.mp3"}, {"front": "My friend is very honest. She always tells the truth.", "back": "Η φίλη μου είναι πολύ ειλικρινής. Λέει πάντα την αλήθεια.", "audio": "hypertts-2813bedc36f9041ad51bdc07b5b7c404db93fdbd6d6410945232368e.mp3"}, {"front": "What does he/she look like?", "back": "Πώς είναι στην εμφάνιση;", "audio": "hypertts-fa82e8769e2349f06163d9b89081b94c9feb88ffc50c2b04155291b2.mp3"}, {"front": "What does he look like? Tall with grey hair and glasses.", "back": "Πώς είναι στην εμφάνιση; Ψηλός με γκρίζα μαλλιά και γυαλιά.", "audio": "hypertts-9001b3a42e02a39b5e56784d9260f1aee1ae3084c5e727f08a615f67.mp3"}, {"front": "What's he/she like? (personality)", "back": "Τι χαρακτήρα έχει;", "audio": "hypertts-410ffd7216bb8bbf084768a4216c4a18466e3914609b9e5f33a4e861.mp3"}, {"front": "What's her husband like? Very calm and polite.", "back": "Τι χαρακτήρα έχει ο άντρας της; Πολύ ήρεμος και ευγενικός.", "audio": "hypertts-203b8a1856640353823883b43e8f057089b89c646a18867479230cb0.mp3"}, {"front": "He/she has a sense of humour", "back": "Έχει χιούμορ", "audio": "hypertts-203be1c1a4992405a43971c92f0f70480e30e34a81d7dcb2e46d60b3.mp3"}, {"front": "Nikos has a great sense of humour. We always laugh with him!", "back": "Ο Νίκος έχει πολύ χιούμορ. Μαζί του γελάμε πάντα!", "audio": "hypertts-0654210316b09a636bdd8649f19786e0b56a5c7e6776299a54233a62.mp3"}, {"front": "an easy / a difficult person", "back": "εύκολος / δύσκολος άνθρωπος", "audio": "hypertts-14952466560aa668ead8685888e88c1b4b0872af66d6e48acadd2d9e.mp3"}, {"front": "My mother-in-law is a bit of a difficult person.", "back": "Η πεθερά μου είναι λίγο δύσκολος άνθρωπος.", "audio": "hypertts-4a01da34021661152e21d124db1aac3a2a0f9f49d3ccf9ee7d57f0b9.mp3"}];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let deck=shuffle(CARDS);let pos=0;let currentAudio=null;
+function updateProgress(){
+  document.getElementById('current-num').textContent=pos+1;
+  document.getElementById('total-num').textContent=deck.length;
+  document.getElementById('prog').style.width=Math.round(((pos+1)/deck.length)*100)+'%';
+  document.getElementById('prev-btn').disabled=pos===0;
+}
+function showCard(){
+  const card=deck[pos];
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('eng-text').textContent=card.front;
+  document.getElementById('greek-text').textContent=card.back;
+  document.getElementById('audio-btn').classList.remove('playing');
+  document.getElementById('tap-hint').style.display='';
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  updateProgress();
+}
+function flipCard(){
+  const flipped=document.getElementById('card-inner').classList.toggle('flipped');
+  if(flipped){document.getElementById('tap-hint').style.display='none';playAudio();}
+  else{document.getElementById('tap-hint').style.display='';}
+}
+function playAudio(){
+  const card=deck[pos];
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  const btn=document.getElementById('audio-btn');
+  const audio=new Audio(AUDIO_PATH+card.audio);
+  currentAudio=audio;btn.classList.add('playing');
+  audio.play().catch(()=>{});
+  audio.onended=()=>{btn.classList.remove('playing');currentAudio=null;};
+  audio.onerror=()=>{btn.classList.remove('playing');currentAudio=null;};
+}
+function nextCard(){if(pos<deck.length-1){pos++;showCard();}else{showDone();}}
+function prevCard(){if(pos>0){pos--;showCard();}}
+function showDone(){
+  document.getElementById('study-view').classList.add('hidden');
+  document.getElementById('done-view').classList.remove('hidden');
+}
+function restart(){
+  deck=shuffle(CARDS);pos=0;
+  document.getElementById('done-view').classList.add('hidden');
+  document.getElementById('study-view').classList.remove('hidden');
+  showCard();
+}
+showCard();
+</script>
+</body>
+</html>
