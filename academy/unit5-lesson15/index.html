@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polylogue Greek Academy — Unit 5 · Lesson 15</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; color: #1a1a1a; }
+  #app { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .back-link { font-size: 13px; color: #888; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+  .back-link:hover { color: #1a1a1a; }
+  .deck-tag { font-size: 12px; color: #888; background: #fff; border: 1px solid #e5e5e5; padding: 4px 12px; border-radius: 99px; }
+  .progress-bar { height: 3px; background: #e5e5e5; border-radius: 99px; overflow: hidden; margin-bottom: 1.25rem; }
+  .progress-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .counter { text-align: center; font-size: 13px; color: #888; margin-bottom: 1.5rem; letter-spacing: 0.02em; }
+  .counter strong { color: #1a1a1a; font-weight: 600; }
+  .card-scene { perspective: 1200px; margin-bottom: 1rem; cursor: pointer; user-select: none; }
+  .card-inner { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .card-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+  .card-label { font-size: 11px; color: #bbb; letter-spacing: 0.08em; text-transform: uppercase; }
+  .card-text { font-size: 24px; font-weight: 500; color: #1a1a1a; text-align: center; line-height: 1.35; }
+  .card-text.greek { font-size: 26px; }
+  .audio-btn { display: flex; align-items: center; gap: 7px; padding: 7px 16px; border: 1px solid #e0e0e0; border-radius: 99px; background: transparent; color: #888; font-size: 13px; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+  .audio-btn:hover { background: #f5f4f0; color: #555; }
+  .audio-btn.playing { color: #1D9E75; border-color: #1D9E75; }
+  .tap-hint { text-align: center; font-size: 13px; color: #bbb; margin-bottom: 1rem; height: 20px; }
+  .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .nav-btn { padding: 14px 4px; border-radius: 10px; border: 1px solid #e5e5e5; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; font-family: inherit; color: #1a1a1a; transition: background 0.15s, opacity 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: #f5f4f0; }
+  .nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .nav-btn.primary:hover { opacity: 0.9; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .done-screen { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; text-align: center; }
+  .done-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .done-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .action-btn { padding: 11px 28px; border: 1px solid #e0e0e0; border-radius: 10px; background: transparent; color: #1a1a1a; font-size: 14px; font-family: inherit; cursor: pointer; transition: background 0.15s, opacity 0.15s; text-decoration: none; display: inline-block; }
+  .action-btn:hover { background: #f5f4f0; }
+  .action-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .action-btn.primary:hover { opacity: 0.9; }
+  @media (max-width: 400px) { .card-text { font-size: 18px; } .card-text.greek { font-size: 20px; } .card-face { padding: 2rem 1.25rem; min-height: 170px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="/academy/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L4 6l4 4"/></svg>
+      All lessons
+    </a>
+    <span class="deck-tag">Unit 5 · Lesson 15</span>
+  </header>
+  <div id="study-view">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="counter"><strong id="current-num">1</strong> of <span id="total-num">0</span></div>
+    <div class="card-scene" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face">
+          <span class="card-label">English</span>
+          <div class="card-text" id="eng-text">—</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label">Greek</span>
+          <div class="card-text greek" id="greek-text">—</div>
+          <button class="audio-btn" id="audio-btn" onclick="event.stopPropagation(); playAudio()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 6H1v4h2l4 3V3L3 6zM11.5 8c0-1.5-.8-2.8-2-3.5v7c1.2-.7 2-2 2-3.5zM14 8c0-2.8-1.6-5.2-4-6.3v1.1C11.8 3.7 13 5.7 13 8s-1.2 4.3-3 5.2v1.1C12.4 13.2 14 10.8 14 8z"/></svg>
+            Listen
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint" id="tap-hint">Tap to reveal the Greek</p>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()" id="prev-btn">← Previous</button>
+      <button class="nav-btn primary" onclick="nextCard()" id="next-btn">Next →</button>
+    </div>
+  </div>
+  <div id="done-view" class="done-screen hidden">
+    <div class="done-title">Deck complete</div>
+    <div class="done-sub">You've gone through all the cards. Practice makes perfect — go again!</div>
+    <div class="btn-row">
+      <button class="action-btn primary" onclick="restart()">Practice again</button>
+      <a href="/academy/" class="action-btn">All lessons</a>
+    </div>
+  </div>
+</div>
+<script>
+const AUDIO_PATH='audio/';
+const CARDS=[{"front": "Don't get lost (stay in touch)", "back": "μην χαθείς / μην χάνεσαι", "audio": "hypertts-a7fc07f08032b996b03f85e70bbe28e9c4f3d63c6248c2bc90dab021.mp3"}, {"front": "Don't get lost (to more than one or polite)", "back": "μην χαθείτε", "audio": "hypertts-88dc32a8f568c2ff1e60ac668b8d71641e87f2434b3a4b448cd37cab.mp3"}, {"front": "Closed version of σκέφτομαι", "back": "σκεφτώ", "audio": "hypertts-a81bcb95c119dd8fabc67948ec174b7af16053db10efc7dbc6e89f5a.mp3"}, {"front": "Don't think", "back": "μην σκεφτείς", "audio": "hypertts-697410c87542d644114de52f562672005bb9e917efc8625e24f8ed2d.mp3"}, {"front": "Don't think (to more than one)", "back": "μην σκεφτείτε", "audio": "hypertts-0e262329df3c579f9c86fab5a22a4cb3c17ebcf89f151145e088aa2f.mp3"}, {"front": "Closed version of κοιμάμαι", "back": "κοιμηθώ", "audio": "hypertts-48541edf7bbd099c039032feadb743da97814711a58d05cd015bb30f.mp3"}, {"front": "Don't sleep (to one person)", "back": "μην κοιμηθείς", "audio": "hypertts-e21b52498726f45ff74c4df3372658e0c664513546034e3d051187dd.mp3"}, {"front": "Don't sleep (plural)", "back": "μην κοιμηθείτε", "audio": "hypertts-63a030ae0c8d27a0f8c638b1dc2948863bf93605e131563e592f3a69.mp3"}, {"front": "I imagine (fantasy)", "back": "φαντάζομαι", "audio": "hypertts-2eb57950b1eef9e584acb47a1d6dcce461660b5d315366ff2e89b780.mp3"}, {"front": "Closed version of φαντάζομαι", "back": "φανταστώ", "audio": "hypertts-8e1af604c600ae4f98421305e95efd94aea950183e28697e8032ff38.mp3"}, {"front": "Imagine (as an order)", "back": "φαντάσου", "audio": "hypertts-06411e821a25bc3e23be209eb0ed8f52b9bfe094071a23e8f27fe76c.mp3"}, {"front": "Imagine (as an order - plural)", "back": "φανταστείτε", "audio": "hypertts-e6a6bf7c01c965e9984c2ef2107bd2f15f71fd5dd49b2e1d7029440a.mp3"}, {"front": "Think (as an order)", "back": "Σκέψου", "audio": "hypertts-44d2317ebda61042eae7b39b6fdfa88a8198bc9bd1faee2eee951786.mp3"}, {"front": "Think about it (as an order)", "back": "Σκέψου το", "audio": "hypertts-39080b25b510807a494a52d8e6f2f64d781c5a7ff58f632689901a02.mp3"}, {"front": "Think (as an order - plural)", "back": "Σκεφτείτε", "audio": "hypertts-4ece37bb41423c05049f96794fc83e08fd3a7c32fdd56bcd54b3a9bd.mp3"}, {"front": "Think about it (as an order - plural)", "back": "Σκεφτείτε το", "audio": "hypertts-8b1c8a9e125f373c3dfd0c63c3c47f7435b404ba1872a82b57dc650b.mp3"}, {"front": "Sleep (as an order)", "back": "κοιμήσου", "audio": "hypertts-11dd88e0c632ef308a17307266a3578885b04465c6f33c3ceaf71a66.mp3"}, {"front": "Sleep (as an order - plural)", "back": "κοιμηθείτε", "audio": "hypertts-0447deb07a12305fceb2a2356bc43a21f11e0628db9ca06f4185b215.mp3"}, {"front": "Sleep now (as an order - plural)", "back": "κοιμηθείτε τώρα", "audio": "hypertts-f4fd12a0f8bbbf6999d29764592a674ccc73e774a4e5b77d703dd6fd.mp3"}, {"front": "Don't sleep now (plural)", "back": "μην κοιμηθείτε τώρα", "audio": "hypertts-e618b8465910b331ab06da846a835f2d74e66f279b01654d63c435a3.mp3"}, {"front": "Ready / prepared", "back": "Έτοιμος", "audio": "hypertts-81ed9a6584125dd9436196ff52e702401cab1aa82e68a872ca40e3e5.mp3"}, {"front": "I prepare / I get (something) ready", "back": "ετοιμάζω", "audio": "hypertts-60572f919a189113af47fc045569275cb160f9628920d2a033eb3643.mp3"}, {"front": "I get ready (I prepare myself)", "back": "ετοιμάζομαι", "audio": "hypertts-8deb05b4f9daf22eb8ea482e6e512a718cbcab5f6970d01646730f05.mp3"}, {"front": "Closed version of ετοιμάζομαι", "back": "ετοιμαστώ", "audio": "hypertts-5a15542b4109ce062ab222edbb9236ac6b7cd6a88971b1e6e3dc6c0c.mp3"}, {"front": "I will get ready", "back": "θα ετοιμαστώ", "audio": "hypertts-d825da44e9b8fc8ff40c87eafda58ac5fcbab3d84d16b740ca68e605.mp3"}, {"front": "Will you get ready now?", "back": "θα ετοιμαστείς τώρα;", "audio": "hypertts-3caa6d1da28e28a3942c3e1ddea04b5d27af0b997fdcae54ca35e9ce.mp3"}, {"front": "Get ready (as an order)", "back": "Ετοιμάσου", "audio": "hypertts-0729ae7ee21d7f234a5b2be0a8942c43296e4a5dee9ec45a8579666f.mp3"}, {"front": "Get ready (as an order - plural)", "back": "Ετοιμαστείτε", "audio": "hypertts-2af0f9845ecf237fd2286e415050e76723907a659871cd2d5b87da8d.mp3"}, {"front": "I come", "back": "έρχομαι", "audio": "hypertts-29c8adf5fe8678d9690ecedfc1fff1a5e9b3e785972b0b66edf57b97.mp3"}, {"front": "Come (as an order)", "back": "Έλα", "audio": "hypertts-e8d6c62546ab1431f46523ed6cc64ae85c7ad452a531d2c79ced40ac.mp3"}, {"front": "Come (as an order - plural)", "back": "ελάτε", "audio": "hypertts-60c0df4b55ccbf5341173787455406de1df8f0cf23c20eff5ea7677a.mp3"}];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let deck=shuffle(CARDS);let pos=0;let currentAudio=null;
+function updateProgress(){
+  document.getElementById('current-num').textContent=pos+1;
+  document.getElementById('total-num').textContent=deck.length;
+  document.getElementById('prog').style.width=Math.round(((pos+1)/deck.length)*100)+'%';
+  document.getElementById('prev-btn').disabled=pos===0;
+}
+function showCard(){
+  const card=deck[pos];
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('eng-text').textContent=card.front;
+  document.getElementById('greek-text').textContent=card.back;
+  document.getElementById('audio-btn').classList.remove('playing');
+  document.getElementById('tap-hint').style.display='';
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  updateProgress();
+}
+function flipCard(){
+  const flipped=document.getElementById('card-inner').classList.toggle('flipped');
+  if(flipped){document.getElementById('tap-hint').style.display='none';playAudio();}
+  else{document.getElementById('tap-hint').style.display='';}
+}
+function playAudio(){
+  const card=deck[pos];
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  const btn=document.getElementById('audio-btn');
+  const audio=new Audio(AUDIO_PATH+card.audio);
+  currentAudio=audio;btn.classList.add('playing');
+  audio.play().catch(()=>{});
+  audio.onended=()=>{btn.classList.remove('playing');currentAudio=null;};
+  audio.onerror=()=>{btn.classList.remove('playing');currentAudio=null;};
+}
+function nextCard(){if(pos<deck.length-1){pos++;showCard();}else{showDone();}}
+function prevCard(){if(pos>0){pos--;showCard();}}
+function showDone(){
+  document.getElementById('study-view').classList.add('hidden');
+  document.getElementById('done-view').classList.remove('hidden');
+}
+function restart(){
+  deck=shuffle(CARDS);pos=0;
+  document.getElementById('done-view').classList.add('hidden');
+  document.getElementById('study-view').classList.remove('hidden');
+  showCard();
+}
+showCard();
+</script>
+</body>
+</html>

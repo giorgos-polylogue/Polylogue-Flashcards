@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polylogue Greek Academy — Unit 5 · Lesson 14</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; color: #1a1a1a; }
+  #app { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .back-link { font-size: 13px; color: #888; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+  .back-link:hover { color: #1a1a1a; }
+  .deck-tag { font-size: 12px; color: #888; background: #fff; border: 1px solid #e5e5e5; padding: 4px 12px; border-radius: 99px; }
+  .progress-bar { height: 3px; background: #e5e5e5; border-radius: 99px; overflow: hidden; margin-bottom: 1.25rem; }
+  .progress-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .counter { text-align: center; font-size: 13px; color: #888; margin-bottom: 1.5rem; letter-spacing: 0.02em; }
+  .counter strong { color: #1a1a1a; font-weight: 600; }
+  .card-scene { perspective: 1200px; margin-bottom: 1rem; cursor: pointer; user-select: none; }
+  .card-inner { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .card-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+  .card-label { font-size: 11px; color: #bbb; letter-spacing: 0.08em; text-transform: uppercase; }
+  .card-text { font-size: 24px; font-weight: 500; color: #1a1a1a; text-align: center; line-height: 1.35; }
+  .card-text.greek { font-size: 26px; }
+  .audio-btn { display: flex; align-items: center; gap: 7px; padding: 7px 16px; border: 1px solid #e0e0e0; border-radius: 99px; background: transparent; color: #888; font-size: 13px; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+  .audio-btn:hover { background: #f5f4f0; color: #555; }
+  .audio-btn.playing { color: #1D9E75; border-color: #1D9E75; }
+  .tap-hint { text-align: center; font-size: 13px; color: #bbb; margin-bottom: 1rem; height: 20px; }
+  .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .nav-btn { padding: 14px 4px; border-radius: 10px; border: 1px solid #e5e5e5; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; font-family: inherit; color: #1a1a1a; transition: background 0.15s, opacity 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: #f5f4f0; }
+  .nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .nav-btn.primary:hover { opacity: 0.9; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .done-screen { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; text-align: center; }
+  .done-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .done-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .action-btn { padding: 11px 28px; border: 1px solid #e0e0e0; border-radius: 10px; background: transparent; color: #1a1a1a; font-size: 14px; font-family: inherit; cursor: pointer; transition: background 0.15s, opacity 0.15s; text-decoration: none; display: inline-block; }
+  .action-btn:hover { background: #f5f4f0; }
+  .action-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .action-btn.primary:hover { opacity: 0.9; }
+  @media (max-width: 400px) { .card-text { font-size: 18px; } .card-text.greek { font-size: 20px; } .card-face { padding: 2rem 1.25rem; min-height: 170px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="/academy/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L4 6l4 4"/></svg>
+      All lessons
+    </a>
+    <span class="deck-tag">Unit 5 · Lesson 14</span>
+  </header>
+  <div id="study-view">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="counter"><strong id="current-num">1</strong> of <span id="total-num">0</span></div>
+    <div class="card-scene" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face">
+          <span class="card-label">English</span>
+          <div class="card-text" id="eng-text">—</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label">Greek</span>
+          <div class="card-text greek" id="greek-text">—</div>
+          <button class="audio-btn" id="audio-btn" onclick="event.stopPropagation(); playAudio()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 6H1v4h2l4 3V3L3 6zM11.5 8c0-1.5-.8-2.8-2-3.5v7c1.2-.7 2-2 2-3.5zM14 8c0-2.8-1.6-5.2-4-6.3v1.1C11.8 3.7 13 5.7 13 8s-1.2 4.3-3 5.2v1.1C12.4 13.2 14 10.8 14 8z"/></svg>
+            Listen
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint" id="tap-hint">Tap to reveal the Greek</p>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()" id="prev-btn">← Previous</button>
+      <button class="nav-btn primary" onclick="nextCard()" id="next-btn">Next →</button>
+    </div>
+  </div>
+  <div id="done-view" class="done-screen hidden">
+    <div class="done-title">Deck complete</div>
+    <div class="done-sub">You've gone through all the cards. Practice makes perfect — go again!</div>
+    <div class="btn-row">
+      <button class="action-btn primary" onclick="restart()">Practice again</button>
+      <a href="/academy/" class="action-btn">All lessons</a>
+    </div>
+  </div>
+</div>
+<script>
+const AUDIO_PATH='audio/';
+const CARDS=[{"front": "I sleep", "back": "κοιμάμαι", "audio": "hypertts-8297e990516231d4e6f6c34c03b754c6c2c444c1e6b9b6419739a045.mp3"}, {"front": "I was sleeping", "back": "κοιμόμουν", "audio": "hypertts-1dec45d325ba6a5a60bdecb5ebdf1c45bd351e15a88b1a6d740ea65e.mp3"}, {"front": "Were you sleeping?", "back": "κοιμόσουν;", "audio": "hypertts-a62c713d7b9bab0111eabd91d8acecbc6ce3dc4a466112e5d9de0c58.mp3"}, {"front": "He was sleeping", "back": "κοιμόταν", "audio": "hypertts-a222f02efc04dfd38609438976b348cb5731acc9cc14cef77fc207c0.mp3"}, {"front": "They were sleeping", "back": "κοιμόνταν", "audio": "hypertts-57d1772495961cd9afea50ea5d2c8b67f8fd727e316b2a99254c5292.mp3"}, {"front": "They are sleeping", "back": "κοιμούνται", "audio": "hypertts-5bedb6fec3fd588a62885b2bb0613f10a8a7866f35534f0312dcb3f8.mp3"}, {"front": "I am scared", "back": "φοβάμαι", "audio": "hypertts-1a7a4e847534fc1cd16b5c62648ea3d9512fdaf51603d95f646cb4f1.mp3"}, {"front": "They are scared", "back": "Φοβούνται", "audio": "hypertts-64d85ec2e041a6711dd4d868148d27cf8184f8870f0abd0909dcbb94.mp3"}, {"front": "They are scared of each other", "back": "φοβούνται ο ένας τον άλλον", "audio": "hypertts-10fa469e872590f20123ec0af65c13bb65b0dbf7cc73086836033193.mp3"}, {"front": "They were scared of each other", "back": "φοβόνταν ο ένας τον άλλον", "audio": "hypertts-d8917e0acd69de7afe37db5635bfbf49e8cb3b66b07f85bb9645e3e8.mp3"}, {"front": "We are", "back": "είμαστε", "audio": "hypertts-6be2cb0adf7524a2dc2d1efc99095c16d58dd59b52e5f9ec40dc9e03.mp3"}, {"front": "We were", "back": "ήμασταν", "audio": "hypertts-781a2622e1719b59653916c9a96eb4c42d4fbbdb81237395c4f02ae3.mp3"}, {"front": "We were sleeping", "back": "κοιμόμασταν", "audio": "hypertts-e24f99d822d83ad0536a40321eca4098c16746316d25a4d9d8083cf3.mp3"}, {"front": "We would sleep / we were going to sleep", "back": "θα κοιμόμασταν", "audio": "hypertts-e45e42979a04f1b2a1c7208a6dca699f95256698c5ed0086a6aea1fc.mp3"}, {"front": "You are (plural)", "back": "είστε", "audio": "hypertts-95d65f480f086c9ee0e71c6f3da10458c7d1991d562958de99f0ecda.mp3"}, {"front": "You were (plural)", "back": "ήσασταν", "audio": "hypertts-595ac0c0f506b4e69cd25ce2b0cc30830554f98e16e1477ebc8bc48c.mp3"}, {"front": "Where were you guys? (plural)", "back": "πού ήσασταν;", "audio": "hypertts-18817850d66a9bdf36966c3bde97b389dba24c40a73f00ce286f413c.mp3"}, {"front": "I get lost", "back": "χάνομαι", "audio": "hypertts-00f0251b15d8b54d877c852b81205cbaea5a5b41fe756e0903d0d7b5.mp3"}, {"front": "You guys are getting lost", "back": "χάνεστε", "audio": "hypertts-c6389beefbe60639670784d716454a66b56b233069426b328f2c2114.mp3"}, {"front": "You guys were getting lost", "back": "χανόσασταν", "audio": "hypertts-36ed94e2f19f3a41b51432286ff2bfdb22f58b309eb6a1b9ee853e05.mp3"}, {"front": "You guys would get lost", "back": "θα χανόσασταν", "audio": "hypertts-637c3b101447b628ffbc164a1831131db223913f07b08bee58450072.mp3"}, {"front": "Closed version of χάνομαι", "back": "χαθώ", "audio": "hypertts-14f92411ae73a7471224e7dcaf7efecf1bba5ecedee45d7e9afa1c96.mp3"}, {"front": "I got lost", "back": "χάθηκα", "audio": "hypertts-ede8ccb36eb6684d07a671e495fb4cd21ec3ee25d7c1549df6f30cff.mp3"}, {"front": "You got lost (plural)", "back": "χαθήκατε", "audio": "hypertts-53d808f66253d43ffe80e2cc5889b0d7dce3e9a23512e82bd014615a.mp3"}, {"front": "You have (plural)", "back": "έχετε", "audio": "hypertts-69f608b7169dbce3e948a3c163d80a01e83334c8d952a5377210e98c.mp3"}, {"front": "Have you guys got lost?", "back": "έχετε χαθεί;", "audio": "hypertts-e29eca282bab8c516b0b14b46c582b068e5944dcff035ecc5441a60b.mp3"}, {"front": "You had gotten lost (plural)", "back": "είχατε χαθεί", "audio": "hypertts-8c91506801d9def6de04e3347684ccd76e4e49c46c0a72c0c52de73f.mp3"}, {"front": "You would have gotten lost (plural)", "back": "θα είχατε χαθεί", "audio": "hypertts-f6b696de6dbc81d63818ba31c18b08a852574f31da54120f6f21a6d9.mp3"}, {"front": "I lose", "back": "χάνω", "audio": "hypertts-f503109284a4b12447222efbcaecffdc96adbb436ff91411ad995452.mp3"}, {"front": "I was getting lost", "back": "χανόμουν", "audio": "hypertts-cebf5f35ff0e9adbf19e5b865cf596345f62f12b7503716a3499bcff.mp3"}, {"front": "We were getting lost", "back": "χανόμασταν", "audio": "hypertts-9814d4289f9f1d189f8f4aef0a461e9a05e6ab4863493d797d1a2dd9.mp3"}, {"front": "We have gotten lost", "back": "έχουμε χαθεί", "audio": "hypertts-c195a2e973b2987f488438bba1a2da7cea85ec217a2a475bf7c1391e.mp3"}, {"front": "We had gotten lost", "back": "είχαμε χαθεί", "audio": "hypertts-dc44f9f470c2b6c17ccee36eea08d9a6848963017cbfc095d3d1115e.mp3"}, {"front": "We would have gotten lost", "back": "θα είχαμε χαθεί", "audio": "hypertts-b8103244cacc3e3da905ced0116c76acfd2de536f6f07a8a60f35208.mp3"}];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let deck=shuffle(CARDS);let pos=0;let currentAudio=null;
+function updateProgress(){
+  document.getElementById('current-num').textContent=pos+1;
+  document.getElementById('total-num').textContent=deck.length;
+  document.getElementById('prog').style.width=Math.round(((pos+1)/deck.length)*100)+'%';
+  document.getElementById('prev-btn').disabled=pos===0;
+}
+function showCard(){
+  const card=deck[pos];
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('eng-text').textContent=card.front;
+  document.getElementById('greek-text').textContent=card.back;
+  document.getElementById('audio-btn').classList.remove('playing');
+  document.getElementById('tap-hint').style.display='';
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  updateProgress();
+}
+function flipCard(){
+  const flipped=document.getElementById('card-inner').classList.toggle('flipped');
+  if(flipped){document.getElementById('tap-hint').style.display='none';playAudio();}
+  else{document.getElementById('tap-hint').style.display='';}
+}
+function playAudio(){
+  const card=deck[pos];
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  const btn=document.getElementById('audio-btn');
+  const audio=new Audio(AUDIO_PATH+card.audio);
+  currentAudio=audio;btn.classList.add('playing');
+  audio.play().catch(()=>{});
+  audio.onended=()=>{btn.classList.remove('playing');currentAudio=null;};
+  audio.onerror=()=>{btn.classList.remove('playing');currentAudio=null;};
+}
+function nextCard(){if(pos<deck.length-1){pos++;showCard();}else{showDone();}}
+function prevCard(){if(pos>0){pos--;showCard();}}
+function showDone(){
+  document.getElementById('study-view').classList.add('hidden');
+  document.getElementById('done-view').classList.remove('hidden');
+}
+function restart(){
+  deck=shuffle(CARDS);pos=0;
+  document.getElementById('done-view').classList.add('hidden');
+  document.getElementById('study-view').classList.remove('hidden');
+  showCard();
+}
+showCard();
+</script>
+</body>
+</html>

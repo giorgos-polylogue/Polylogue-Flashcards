@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polylogue Greek Academy — Unit 5 · Lesson 6</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; color: #1a1a1a; }
+  #app { width: 100%; max-width: 520px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .back-link { font-size: 13px; color: #888; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+  .back-link:hover { color: #1a1a1a; }
+  .deck-tag { font-size: 12px; color: #888; background: #fff; border: 1px solid #e5e5e5; padding: 4px 12px; border-radius: 99px; }
+  .progress-bar { height: 3px; background: #e5e5e5; border-radius: 99px; overflow: hidden; margin-bottom: 1.25rem; }
+  .progress-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .counter { text-align: center; font-size: 13px; color: #888; margin-bottom: 1.5rem; letter-spacing: 0.02em; }
+  .counter strong { color: #1a1a1a; font-weight: 600; }
+  .card-scene { perspective: 1200px; margin-bottom: 1rem; cursor: pointer; user-select: none; }
+  .card-inner { position: relative; width: 100%; transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .card-back { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+  .card-label { font-size: 11px; color: #bbb; letter-spacing: 0.08em; text-transform: uppercase; }
+  .card-text { font-size: 24px; font-weight: 500; color: #1a1a1a; text-align: center; line-height: 1.35; }
+  .card-text.greek { font-size: 26px; }
+  .audio-btn { display: flex; align-items: center; gap: 7px; padding: 7px 16px; border: 1px solid #e0e0e0; border-radius: 99px; background: transparent; color: #888; font-size: 13px; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+  .audio-btn:hover { background: #f5f4f0; color: #555; }
+  .audio-btn.playing { color: #1D9E75; border-color: #1D9E75; }
+  .tap-hint { text-align: center; font-size: 13px; color: #bbb; margin-bottom: 1rem; height: 20px; }
+  .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+  .nav-btn { padding: 14px 4px; border-radius: 10px; border: 1px solid #e5e5e5; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; font-family: inherit; color: #1a1a1a; transition: background 0.15s, opacity 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .nav-btn:hover:not(:disabled) { background: #f5f4f0; }
+  .nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .nav-btn.primary:hover { opacity: 0.9; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .done-screen { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 2.5rem 2rem; text-align: center; }
+  .done-title { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+  .done-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .action-btn { padding: 11px 28px; border: 1px solid #e0e0e0; border-radius: 10px; background: transparent; color: #1a1a1a; font-size: 14px; font-family: inherit; cursor: pointer; transition: background 0.15s, opacity 0.15s; text-decoration: none; display: inline-block; }
+  .action-btn:hover { background: #f5f4f0; }
+  .action-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .action-btn.primary:hover { opacity: 0.9; }
+  @media (max-width: 400px) { .card-text { font-size: 18px; } .card-text.greek { font-size: 20px; } .card-face { padding: 2rem 1.25rem; min-height: 170px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="/academy/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L4 6l4 4"/></svg>
+      All lessons
+    </a>
+    <span class="deck-tag">Unit 5 · Lesson 6</span>
+  </header>
+  <div id="study-view">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div class="counter"><strong id="current-num">1</strong> of <span id="total-num">0</span></div>
+    <div class="card-scene" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face">
+          <span class="card-label">English</span>
+          <div class="card-text" id="eng-text">—</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label">Greek</span>
+          <div class="card-text greek" id="greek-text">—</div>
+          <button class="audio-btn" id="audio-btn" onclick="event.stopPropagation(); playAudio()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 6H1v4h2l4 3V3L3 6zM11.5 8c0-1.5-.8-2.8-2-3.5v7c1.2-.7 2-2 2-3.5zM14 8c0-2.8-1.6-5.2-4-6.3v1.1C11.8 3.7 13 5.7 13 8s-1.2 4.3-3 5.2v1.1C12.4 13.2 14 10.8 14 8z"/></svg>
+            Listen
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint" id="tap-hint">Tap to reveal the Greek</p>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()" id="prev-btn">← Previous</button>
+      <button class="nav-btn primary" onclick="nextCard()" id="next-btn">Next →</button>
+    </div>
+  </div>
+  <div id="done-view" class="done-screen hidden">
+    <div class="done-title">Deck complete</div>
+    <div class="done-sub">You've gone through all the cards. Practice makes perfect — go again!</div>
+    <div class="btn-row">
+      <button class="action-btn primary" onclick="restart()">Practice again</button>
+      <a href="/academy/" class="action-btn">All lessons</a>
+    </div>
+  </div>
+</div>
+<script>
+const AUDIO_PATH='audio/';
+const CARDS=[{"front": "I start", "back": "αρχίζω", "audio": "hypertts-dd3f2002aff3831e62561e7c131a9ce000b12dc2750d68aed914a914.mp3"}, {"front": "Closed version of αρχίζω", "back": "αρχίσω", "audio": "hypertts-0e59b92290a1a3587c3b4591bb6203322ed1983cac812cce49a92818.mp3"}, {"front": "She started to speak", "back": "άρχισε να μιλάει", "audio": "hypertts-115c7048008d1ef9eeacf5903217970e50ee528be4030f1b611cb43a.mp3"}, {"front": "She is starting to speak now", "back": "αρχίζει να μιλάει τώρα", "audio": "hypertts-535e0ded7c41f3b4c18e43eab9e038879b6d0adff6656c0a2b76efc9.mp3"}, {"front": "It's raining", "back": "βρέχει", "audio": "hypertts-b0b58710263876b139d960b5e3c8457619c86a3259a0899ac8972272.mp3"}, {"front": "It's starting to rain now", "back": "αρχίζει να βρέχει τώρα", "audio": "hypertts-dc7aadc29fa86324147da380ca11b0536e270be6ddb69c93b3332cb6.mp3"}, {"front": "I learn", "back": "μαθαίνω", "audio": "hypertts-3c445388f01ff6251b5531266ca682f077fa6ccb64cfce8388527993.mp3"}, {"front": "Closed version of μαθαίνω", "back": "μάθω", "audio": "hypertts-5bae6e2e216c972185516fe3622c04c207610a65e50710065e99e150.mp3"}, {"front": "I drive", "back": "οδηγάω / οδηγώ", "audio": "hypertts-72b6b244b1483d70d93448d9ca377f64bfbe87ac7f6b071dc75f0ab4.mp3"}, {"front": "I learn to drive", "back": "μαθαίνω να οδηγώ", "audio": "hypertts-c13179ba011e6bb5fd44c2c9193847fcbfeac40309432961e0f9b2c0.mp3"}, {"front": "I learnt to drive", "back": "έμαθα να οδηγώ", "audio": "hypertts-54f62b363266263034d12353ce95f76973debf8d708c385102027156.mp3"}, {"front": "I explain", "back": "εξηγώ", "audio": "hypertts-8e76745d4571de52a434f8f8a3ce0c41bd2a47226fe716e344215d89.mp3"}, {"front": "I listen (acoustic)", "back": "ακούω", "audio": "hypertts-b4a3b196cbc832366e2efabcdc5a89d586bab59d9e61ef5d37e0d4bf.mp3"}, {"front": "Closed version of ακούω", "back": "ακούσω", "audio": "hypertts-b9c6932addaef0c0e0cf3c5db17aa19d6d71b0e31b82c06b9db759fb.mp3"}, {"front": "I listened", "back": "άκουσα", "audio": "hypertts-54cb232e9465db9d1d5737869d3ee179b29726a8ac7bfd9db4e4f6aa.mp3"}, {"front": "I was listening", "back": "άκουγα", "audio": "hypertts-dd3d4460cef9ba08fa13a667f84f3617d89a90037c4d2d73501964aa.mp3"}, {"front": "I wasn't listening", "back": "δεν άκουγα", "audio": "hypertts-64ec74226b15f659bece418791cb178712389ffb97844e2d7dca3389.mp3"}, {"front": "And so", "back": "και έτσι", "audio": "hypertts-179385d222547a5221fbf04bc538c53f796652b9e92a338113295313.mp3"}, {"front": "And for this / because of this / and that's why", "back": "και γι'αυτό", "audio": "hypertts-3fd1e1b7fe5bb19e72bce4e8063d53752dce107aab48df8edeb1f5ce.mp3"}, {"front": "I leave (go away)", "back": "Φεύγω", "audio": "hypertts-890178f11eb11b60fc204c2dfa93d1e173d4e4b61f9959a14741ee8f.mp3"}, {"front": "Closed version of φεύγω", "back": "φύγω", "audio": "hypertts-3006cea493f39910765cd03704659d9a481955ced2f24b46c31bad98.mp3"}, {"front": "He started to explain it to me but I wasn't listening and so he left", "back": "Άρχισε να μου το εξηγεί αλλά δεν άκουγα και έτσι έφυγε", "audio": "hypertts-aacb1d0ad566cc8074ef4e9a0baafe2d00e67139c2e7489f20caf949.mp3"}, {"front": "I teach", "back": "διδάσκω", "audio": "hypertts-b4f5c369438f995d1aea2ec209d3c79ffb21a792a071c6e425814ec5.mp3"}, {"front": "He wants me to work at the school because he heard me teaching and he liked it", "back": "θέλει να δουλέψω στο σχολείο γιατί με άκουσε να διδάσκω και του άρεσε", "audio": "hypertts-62f21811f618d1bc3833c189f4035494a7b9c9d0c96d0965fd91dfa9.mp3"}, {"front": "The book that you bought", "back": "το βιβλίο που αγόρασες", "audio": "hypertts-0b8d1fdac81d28208f2c438568808c49695a58f9689b475f5710503e.mp3"}, {"front": "The book that you bought (with the which)", "back": "το βιβλίο το οποίο αγόρασες", "audio": "hypertts-83f9b00011dd5b10ce501cbd9075ec9957e40ef96ee44aa4dded89a3.mp3"}, {"front": "The which (masc. / fem. / neuter)", "back": "ο οποίος / η οποία / το οποίο", "audio": "hypertts-dca3533d95810641b67b5a76369d4eb681c3046c5ca0aa929f1a59a5.mp3"}, {"front": "I live (zoo)", "back": "ζω", "audio": "hypertts-a8c3a2717120082971d4052b64c60a534192c5971ab8e4d252654872.mp3"}, {"front": "The women that live there", "back": "Οι γυναίκες που ζουν εκεί", "audio": "hypertts-20ea37b3e3166b45efdb62c11a3bfc2b9bb832837f3f55710c9ae0f2.mp3"}, {"front": "The women that live there (with the which)", "back": "Οι γυναίκες οι οποίες ζουν εκεί", "audio": "hypertts-7b991cc9e38e314860ee903d0f603519bea24f48fe2df4b7c58fc612.mp3"}, {"front": "I know", "back": "ξέρω", "audio": "hypertts-3c1a65415f683d021400d72ae5f6c5dbf1431c7f0b3a05bb42ea5d5a.mp3"}, {"front": "I meet (for the first time) / I get to know", "back": "γνωρίζω", "audio": "hypertts-9882bc9fdfc409995b3a90444b8083ee36b1f3cd2e3b375dd3310cd9.mp3"}, {"front": "Closed version of γνωρίζω", "back": "γνωρίσω", "audio": "hypertts-5fcdbc992bf9cc513d6cb6bf22c336fe759f0b836fb2f4e8ae247f31.mp3"}, {"front": "The man that you met", "back": "ο άντρας που γνώρισες", "audio": "hypertts-5d2c8f260413949bfa06f5bf1aa616354bc7dfcd9e72e7a1b8ea65f8.mp3"}, {"front": "The man that you met (with the which)", "back": "ο άντρας τον οποίον γνώρισες", "audio": "hypertts-abaf525dd91d8b4ab4d841c37fc8bb8095879a9b71d094e2ad0ca662.mp3"}, {"front": "The people that you met (using το άτομο)", "back": "τα άτομα που γνώρισες", "audio": "hypertts-d39a0ad9649b14fc0175a7bc26d623f7ad24dc8ed24c2651911199b9.mp3"}, {"front": "The people that you met (with the which)", "back": "τα άτομα τα οποία γνώρισες", "audio": "hypertts-cfa4dc80fab5eb0a759999f70ec2c2a24a76775fe1a02c5bd19e301d.mp3"}, {"front": "Is this the friend you went with?", "back": "αυτός είναι ο φίλος με τον οποίο πήγες;", "audio": "hypertts-1c0c5ff4d37054032541230f8e48873df8f3df956ed6c5a1b7754884.mp3"}, {"front": "Is this the friend you went with? (you two: πήγατε)", "back": "αυτός είναι ο φίλος με τον οποίο πήγατε;", "audio": "hypertts-660e2a04f36ccbb546ee6ff56521b99302280cfc49004ef95e96e37d.mp3"}, {"front": "Giorgos and I are talking (we talk with Giorgos)", "back": "μιλάμε με τον Γιώργο", "audio": "hypertts-cd03766c8f848a6b8c472d1479fe794d50e4c5d11ecc2a9950f1656d.mp3"}, {"front": "Are these the friends you went with?", "back": "αυτοί είναι οι φίλοι που πήγατε μαζί;", "audio": "hypertts-36d37411ea057878c9f8fa9b6a469d06432989682ca122d61c453ee4.mp3"}, {"front": "Are these the friends you went with? (with the which)", "back": "αυτοί είναι οι φίλοι με τους οποίους πήγατε μαζί;", "audio": "hypertts-b2c6f4c7ac705c0316e34a88a316658110cfaaa5e55ad2b2701db0eb.mp3"}, {"front": "These are the friends that I saw while I was going to the center", "back": "αυτοί είναι οι φίλοι που είδα πηγαίνοντας στο κέντρο", "audio": "hypertts-37a2d3b0eba053ce93d859ebd007eba28c928f1e1bd895a5d0aa036d.mp3"}, {"front": "These are the friends that I saw while I was going to the center (with the which)", "back": "αυτοί είναι οι φίλοι τους οποίους είδα πηγαίνοντας στο κέντρο", "audio": "hypertts-ef98d6a57bb8b91f72c14a4f998252ba87b43e49a9d64215b6c78d8d.mp3"}, {"front": "These are the friends that I saw while they were going to the center", "back": "αυτοί είναι οι φίλοι που είδα να πηγαίνουν στο κέντρο", "audio": "hypertts-37c9c3ed866fca48c8e774064f86f42640eca9dc41cc84a807966a55.mp3"}, {"front": "These are the friends that I saw while they were going to the center (with the which)", "back": "αυτοί είναι οι φίλοι τους οποίους είδα να πηγαίνουν στο κέντρο", "audio": "hypertts-5182da24788e35339cf10a31c950b5c35a52a2bb274e5d4a055874cf.mp3"}, {"front": "The girl (over 20)", "back": "η κοπέλα", "audio": "hypertts-45d58d244730248ddff12f8099cd03295f0abc7555ed3b2977af9617.mp3"}, {"front": "My girlfriend", "back": "η κοπέλα μου", "audio": "hypertts-e4f21734df0401c79542efc8f3dd39263d0c93aa84c6000109758482.mp3"}, {"front": "Have you seen the girl that we went to the center with?", "back": "έχεις δει την κοπέλα με την οποία πήγαμε στο κέντρο;", "audio": "hypertts-2dd5c7ba0f861c7068b225b51957f1a7e6b3482ac83f8d6de4acd84f.mp3"}, {"front": "The man we explained it to (with the which)", "back": "ο άντρας στον οποίο το εξηγήσαμε", "audio": "hypertts-aa26b516bd8a2b83ab516e2f639d03b9291b24ad5e4239891d5afe3a.mp3"}, {"front": "The man we explained it to (with που)", "back": "ο άντρας που του το εξηγήσαμε", "audio": "hypertts-1b0f42ca5e5a97ddc970750692b333b4fa81edf0c94219d93189b9e6.mp3"}, {"front": "Together", "back": "Μαζί", "audio": "hypertts-88e587242d84d0bf6c9a88c3a3cafa78a6f45408374049ef89001ab8.mp3"}, {"front": "Together with me (together to me)", "back": "Μαζί μου", "audio": "hypertts-a606be63c9a5b7c72c5a614b031fe3a78dc90c9404dd1a8c150ace20.mp3"}, {"front": "Together with you (together to you)", "back": "Μαζί σου", "audio": "hypertts-4f11f5aac57681120e48d9e60d2eda4e1edbec902941e36c314772e0.mp3"}, {"front": "I want to go with you", "back": "θέλω να πάω μαζί σου", "audio": "hypertts-a9dde074db43b1faf6d12ddffdb7767ebcbcac7d42a7b61e85fa3a79.mp3"}, {"front": "The man we met wants to go to the party together with you", "back": "Ο άντρας που γνωρίσαμε θέλει να πάει στο πάρτι μαζί σου", "audio": "hypertts-a47f8f5c2730c26a5a6e8a1bd0ee4884513757ea85d9ebcee6759751.mp3"}, {"front": "The man we met wants to go to the party together with you (with the which)", "back": "Ο άντρας τον οποίο γνωρίσαμε θέλει να πάει στο πάρτι μαζί σου", "audio": "hypertts-03e0ef417ac8a1a35570cc74932128e560e515243ee4d9fc6a440f9d.mp3"}];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let deck=shuffle(CARDS);let pos=0;let currentAudio=null;
+function updateProgress(){
+  document.getElementById('current-num').textContent=pos+1;
+  document.getElementById('total-num').textContent=deck.length;
+  document.getElementById('prog').style.width=Math.round(((pos+1)/deck.length)*100)+'%';
+  document.getElementById('prev-btn').disabled=pos===0;
+}
+function showCard(){
+  const card=deck[pos];
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('eng-text').textContent=card.front;
+  document.getElementById('greek-text').textContent=card.back;
+  document.getElementById('audio-btn').classList.remove('playing');
+  document.getElementById('tap-hint').style.display='';
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  updateProgress();
+}
+function flipCard(){
+  const flipped=document.getElementById('card-inner').classList.toggle('flipped');
+  if(flipped){document.getElementById('tap-hint').style.display='none';playAudio();}
+  else{document.getElementById('tap-hint').style.display='';}
+}
+function playAudio(){
+  const card=deck[pos];
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  const btn=document.getElementById('audio-btn');
+  const audio=new Audio(AUDIO_PATH+card.audio);
+  currentAudio=audio;btn.classList.add('playing');
+  audio.play().catch(()=>{});
+  audio.onended=()=>{btn.classList.remove('playing');currentAudio=null;};
+  audio.onerror=()=>{btn.classList.remove('playing');currentAudio=null;};
+}
+function nextCard(){if(pos<deck.length-1){pos++;showCard();}else{showDone();}}
+function prevCard(){if(pos>0){pos--;showCard();}}
+function showDone(){
+  document.getElementById('study-view').classList.add('hidden');
+  document.getElementById('done-view').classList.remove('hidden');
+}
+function restart(){
+  deck=shuffle(CARDS);pos=0;
+  document.getElementById('done-view').classList.add('hidden');
+  document.getElementById('study-view').classList.remove('hidden');
+  showCard();
+}
+showCard();
+</script>
+</body>
+</html>

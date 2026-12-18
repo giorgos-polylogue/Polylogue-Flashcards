@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Speak Greek Academy — Flashcards</title>
+<title>Polylogue Greek Academy — Flashcards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -28,21 +28,29 @@
   .tip-box-text { font-size: 13px; color: #0F6E56; line-height: 1.6; }
   .tip-box-text strong { font-weight: 500; }
   .lessons-section { margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 10px; }
-  .accordion { background: var(--card-bg); border: 1px solid var(--ink-faint); border-radius: 12px; overflow: hidden; opacity: 0; transform: translateY(12px); animation: fadeUp 0.5s ease forwards; }
-  .accordion:nth-child(1) { animation-delay: 0.05s; }
-  .accordion:nth-child(2) { animation-delay: 0.13s; }
-  .accordion:nth-child(3) { animation-delay: 0.21s; }
+  .accordion { background: var(--card-bg); border: 1px solid var(--ink-faint); border-radius: 12px; overflow: hidden; }
+  .lessons-section > .accordion { opacity: 0; transform: translateY(12px); animation: fadeUp 0.5s ease forwards; }
+  .lessons-section > .accordion:nth-child(1) { animation-delay: 0.05s; }
+  .lessons-section > .accordion:nth-child(2) { animation-delay: 0.11s; }
+  .lessons-section > .accordion:nth-child(3) { animation-delay: 0.17s; }
+  .lessons-section > .accordion:nth-child(4) { animation-delay: 0.23s; }
   @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .accordion.nested { background: var(--bg); }
+  .accordion.nested .accordion-header { padding: 0.85rem 1.1rem; }
+  .accordion.nested .accordion-title { font-size: 14px; }
+  .accordion.nested:hover { border-color: var(--teal); }
+  .accordion.nested .lesson-list { padding: 10px; }
+  .accordion.nested .lesson-card { background: var(--card-bg); }
   .accordion-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem; background: transparent; border: none; cursor: pointer; font-family: inherit; text-align: left; transition: background 0.15s; }
   .accordion-header:hover { background: #FAFAF8; }
+  .accordion.nested .accordion-header:hover { background: #F0EFEB; }
   .accordion-title { font-size: 16px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
   .accordion-meta { display: flex; align-items: center; gap: 12px; }
   .accordion-count { font-size: 12px; color: var(--ink-muted); font-weight: 300; }
   .chevron { width: 16px; height: 16px; color: var(--ink-muted); transition: transform 0.3s ease; flex-shrink: 0; }
   .accordion-header[aria-expanded="true"] .chevron { transform: rotate(180deg); }
   .accordion-header[aria-expanded="true"] { border-bottom: 1px solid var(--ink-faint); }
-  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
-  .accordion-body.open { max-height: 4000px; }
+  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
   .lesson-list { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .lesson-card { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--ink-faint); border-radius: 10px; padding: 0.85rem 1.1rem; text-decoration: none; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, background 0.15s; }
   .lesson-card:hover { border-color: var(--teal); background: var(--card-bg); box-shadow: 0 2px 12px rgba(29,158,117,0.08); transform: translateY(-1px); }
@@ -59,12 +67,13 @@
   .footer-text a { color: var(--teal); text-decoration: none; }
   @media (max-width: 560px) { .how-grid { grid-template-columns: 1fr; } }
   @media (max-width: 480px) { .wrap { padding: 0 1.25rem; } header { padding-top: 2rem; } }
+  .empty-note { margin: 0; padding: 4px 6px; font-size: 13px; color: var(--ink-muted); font-weight: 300; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="site-label">Speak Greek Academy</span>
+    <span class="site-label">Polylogue Greek Academy</span>
     <h1>Greek<br><em>flashcards</em></h1>
     <p class="tagline">Practice your lesson vocabulary out loud. Simple drill cards with native audio — go through the deck as many times as you like.</p>
   </header>
@@ -72,7 +81,7 @@
   <section class="how-section">
     <div class="section-label">How it works</div>
     <div class="how-grid">
-      <div class="how-card"><div class="how-card-num">1</div><div class="how-card-title">Pick a lesson</div><div class="how-card-text">Choose any lesson or theme below. Cards are shuffled each time you start.</div></div>
+      <div class="how-card"><div class="how-card-num">1</div><div class="how-card-title">Pick a deck</div><div class="how-card-text">Choose any lesson or theme below. Cards are shuffled each time you start.</div></div>
       <div class="how-card"><div class="how-card-num">2</div><div class="how-card-title">Tap to reveal</div><div class="how-card-text">See the English, try to say the Greek out loud, then tap to reveal the answer and hear it spoken.</div></div>
       <div class="how-card"><div class="how-card-num">3</div><div class="how-card-title">Practice again</div><div class="how-card-text">When you reach the end, hit "Practice again" to reshuffle and go through the deck again.</div></div>
     </div>
@@ -90,10 +99,10 @@
         </button>
         <div class="accordion-body" id="unit1">
           <div class="lesson-list">
-          <a href="unit1-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Core Verb Pattern</span><span class="lesson-meta">22 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit1-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — Building & Expanding</span><span class="lesson-meta">24 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit1-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — Everyday Verbs</span><span class="lesson-meta">31 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit1-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — Introducing να</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit1-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — Core Verb Pattern</span><span class="lesson-meta">22 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit1-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Building &amp; Expanding</span><span class="lesson-meta">24 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit1-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — Everyday Verbs</span><span class="lesson-meta">31 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit1-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — Introducing 'να'</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
           </div>
         </div>
       </div>
@@ -107,35 +116,272 @@
         </button>
         <div class="accordion-body" id="unit2">
           <div class="lesson-list">
-          <a href="unit2-lesson1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 1 — Using το to say "it"</span><span class="lesson-meta">33 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — New Verbs Built on έχω</span><span class="lesson-meta">41 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Using και to Link Ideas</span><span class="lesson-meta">18 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — αυτός: He and Masculine Nouns</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — αυτή: She and Feminine Nouns</span><span class="lesson-meta">19 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — Using να for Shall I / Let's</span><span class="lesson-meta">16 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson7/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 7 — Being Somewhere: είμαι, είσαι, είναι</span><span class="lesson-meta">34 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson8/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 8 — Names, Articles, and Because of This</span><span class="lesson-meta">19 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson9/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 9 — Greek Word Building: κατα-, επι-, παρα-</span><span class="lesson-meta">68 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson10/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 10 — The Future with θα</span><span class="lesson-meta">16 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson11/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 11 — Open vs Closed Forms</span><span class="lesson-meta">52 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson12/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 12 — αν, New Verb Patterns, and Closed Forms</span><span class="lesson-meta">48 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson13/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 13 — The -νω Verbs Concluded</span><span class="lesson-meta">20 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="unit2-lesson14/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 14 — Plurals and Talking About Groups</span><span class="lesson-meta">26 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 1 — Using το to say "it"</span><span class="lesson-meta">33 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — New Verbs Built on έχω</span><span class="lesson-meta">41 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Using και to Link Ideas</span><span class="lesson-meta">18 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — αυτός: He and Masculine Nouns</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — αυτή: She and Feminine Nouns</span><span class="lesson-meta">19 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — Using να for Shall I / Let's</span><span class="lesson-meta">16 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson7/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 7 — Being Somewhere: είμαι, είσαι, είναι</span><span class="lesson-meta">34 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson8/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 8 — Names, Articles, and Because of This</span><span class="lesson-meta">19 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson9/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 9 — Greek Word Building: κατα-, επι-, παρα-</span><span class="lesson-meta">68 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson10/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 10 — The Future with θα</span><span class="lesson-meta">16 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson11/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 11 — Open vs Closed Forms</span><span class="lesson-meta">52 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson12/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 12 — αν, New Verb Patterns, and Closed Forms</span><span class="lesson-meta">48 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson13/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 13 — The -νω Verbs Concluded</span><span class="lesson-meta">20 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit2-lesson14/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 14 — Plurals and Talking About Groups</span><span class="lesson-meta">26 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
           </div>
         </div>
       </div>
       <div class="accordion">
-        <button class="accordion-header" onclick="toggleSection('themes')" aria-expanded="false">
-          <span class="accordion-title">Themes</span>
+        <button class="accordion-header" onclick="toggleSection('unit3')" aria-expanded="false">
+          <span class="accordion-title">Unit 3</span>
+          <span class="accordion-meta">
+            <span class="accordion-count">18 lessons</span>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+          </span>
+        </button>
+        <div class="accordion-body" id="unit3">
+          <div class="lesson-list">
+          <a href="/unit3-lesson1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 1 — Lost, Forgotten — Closed Forms</span><span class="lesson-meta">51 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — Eat, See, Say</span><span class="lesson-meta">38 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Give It to Me — Stacking Pronouns</span><span class="lesson-meta">13 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — If, When & όταν</span><span class="lesson-meta">15 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — World Building</span><span class="lesson-meta">88 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — I Haven't Danced in Years</span><span class="lesson-meta">85 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson7/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 7 — Alone, Together & μόνος</span><span class="lesson-meta">34 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson8/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 8 — She vs Her</span><span class="lesson-meta">28 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson9/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 9 — The verb for "I like" & he/him noun changes</span><span class="lesson-meta">44 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson10/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 10 — Drop the S — How Masculine Nouns Change</span><span class="lesson-meta">71 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson11/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 11 — Comparing</span><span class="lesson-meta">27 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson12/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 12 — Bigger, Better, Missing You</span><span class="lesson-meta">62 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson13/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 13 — Yesterday in Greek — Building the Closed Past</span><span class="lesson-meta">54 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson14/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 14 — More Verbs in Open/Closed Past & Must Have</span><span class="lesson-meta">68 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson15/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 15 — I Would Have Called You — The Greek Conditional</span><span class="lesson-meta">40 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson16/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 16 — Wanted, Knew, Saw</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson17/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 17 — I Was There — ήμουν, ήταν, είχα</span><span class="lesson-meta">73 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit3-lesson18/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 18 — I Think That… & Talking to a Group</span><span class="lesson-meta">64 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleSection('unit4')" aria-expanded="false">
+          <span class="accordion-title">Unit 4</span>
+          <span class="accordion-meta">
+            <span class="accordion-count">15 lessons</span>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+          </span>
+        </button>
+        <div class="accordion-body" id="unit4">
+          <div class="lesson-list">
+          <a href="/unit4-lesson1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 1 — The Second Verb Family — Accent on the End</span><span class="lesson-meta">21 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — αγαπάω, μιλάω, ρωτάω — the -άω / -ώ Verbs</span><span class="lesson-meta">18 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Talking to More Than One Person — the Plural "You"</span><span class="lesson-meta">82 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — Saying "I Just Did It" — μόλις + Past</span><span class="lesson-meta">24 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — Agree, Disagree, Hear — More Accent-on-the-End Verbs</span><span class="lesson-meta">29 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — Easy or Difficult — Adjectives That Match</span><span class="lesson-meta">26 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson7/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 7 — From Adjective to Adverb — Generally, Basically, Correctly</span><span class="lesson-meta">46 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson8/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 8 — Distance and Quantity — Near, Far, A Little, A Lot</span><span class="lesson-meta">65 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson9/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 9 — Better, More, The Most — Comparing With Detail</span><span class="lesson-meta">78 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson10/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 10 — "I Could" and "I Was Able To" — μπορώ in the Past</span><span class="lesson-meta">18 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson11/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 11 — Sorry, Excuse Me, Until Tomorrow</span><span class="lesson-meta">14 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson12/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 12 — "This Road," "Those Friends" — αυτόν, εκείνον, αυτούς</span><span class="lesson-meta">46 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson13/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 13 — Possession in Greek — My Friend's House</span><span class="lesson-meta">70 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson14/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 14 — The Emphatic Forms — εμένα, εσένα, αυτόν, εμάς, εσάς</span><span class="lesson-meta">59 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/unit4-lesson15/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 15 — Never, How, How Much — ποτέ, πως, πόσο</span><span class="lesson-meta">57 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleSection('unit5')" aria-expanded="false">
+          <span class="accordion-title">Unit 5</span>
+          <span class="accordion-meta">
+            <span class="accordion-count">16 lessons</span>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+          </span>
+        </button>
+        <div class="accordion-body" id="unit5">
+          <div class="lesson-list">
+          <a href="/academy/unit5-lesson1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 1 — Speaking Directly</span><span class="lesson-meta">38 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 2 — Orders to a Group &amp; Don’t</span><span class="lesson-meta">54 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 3 — Ongoing Orders</span><span class="lesson-meta">36 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson4/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 4 — The Greek -ing</span><span class="lesson-meta">19 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson5/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 5 — Calling Someone &amp; Cute Endings</span><span class="lesson-meta">52 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson6/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 6 — Start To, Learn To &amp; “The Which”</span><span class="lesson-meta">57 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson7/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 7 — The Last Verb Family</span><span class="lesson-meta">50 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson8/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 8 — He, She, It &amp; the -άμαι Verbs</span><span class="lesson-meta">62 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson9/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 9 — They &amp; You Guys</span><span class="lesson-meta">43 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson10/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 10 — The Closed Form</span><span class="lesson-meta">51 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson11/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 11 — The Past</span><span class="lesson-meta">52 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson12/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 12 — The Odd Ones</span><span class="lesson-meta">26 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson13/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 13 — The Open Past &amp; Would</span><span class="lesson-meta">60 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson14/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 14 — We Were Sleeping, We Had Gotten Lost</span><span class="lesson-meta">34 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson15/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 15 — Orders for the Last Family</span><span class="lesson-meta">31 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/unit5-lesson16/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Lesson 16 — Myself, Even Though &amp; Next Steps</span><span class="lesson-meta">36 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleSection('termthemes')" aria-expanded="false">
+          <span class="accordion-title">Term Themes</span>
+          <span class="accordion-meta">
+            <span class="accordion-count">4 terms</span>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+          </span>
+        </button>
+        <div class="accordion-body" id="termthemes">
+          <div class="lesson-list">
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('term-u12')" aria-expanded="false">
+              <span class="accordion-title">Unit 1 &amp; 2 Term</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">Coming soon</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="term-u12">
+              <div class="lesson-list">
+              <p class="empty-note">Flashcards coming soon.</p>
+            </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('term-u3')" aria-expanded="false">
+              <span class="accordion-title">Unit 3 Term</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">Coming soon</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="term-u3">
+              <div class="lesson-list">
+              <p class="empty-note">Flashcards coming soon.</p>
+            </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('term-u4')" aria-expanded="false">
+              <span class="accordion-title">Unit 4 Term</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">Coming soon</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="term-u4">
+              <div class="lesson-list">
+              <p class="empty-note">Flashcards coming soon.</p>
+            </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('term-u5')" aria-expanded="false">
+              <span class="accordion-title">Unit 5 Term</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">Coming soon</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="term-u5">
+              <div class="lesson-list">
+              <p class="empty-note">Flashcards coming soon.</p>
+            </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <!-- DRAFT: the Academy versions of the old themes, hidden too. -->
+      <div class="accordion" hidden>
+        <button class="accordion-header" onclick="toggleSection('themes-academy')" aria-expanded="false">
+          <span class="accordion-title">Themes (Academy versions)</span>
           <span class="accordion-meta">
             <span class="accordion-count">2 themes</span>
             <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
           </span>
         </button>
+        <div class="accordion-body" id="themes-academy">
+          <div class="lesson-list">
+          <a href="/academy/theme-eleftheros/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Ελεύθερος χρόνος — Free Time</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/academy/theme-mageirevo/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Μαγειρεύω — Cooking</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          </div>
+        </div>
+      </div>
+      <!-- DRAFT: old Themes, hidden from students. Delete the word hidden below to show them again. -->
+      <div class="accordion" hidden>
+        <button class="accordion-header" onclick="toggleSection('themes')" aria-expanded="false">
+          <span class="accordion-title">Themes</span>
+          <span class="accordion-meta">
+            <span class="accordion-count">7 themes</span>
+            <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+          </span>
+        </button>
         <div class="accordion-body" id="themes">
           <div class="lesson-list">
-          <a href="theme-eleftheros/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Ελεύθερος χρόνος — Free Time</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
-          <a href="theme-mageirevo/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Μαγειρεύω — Cooking</span><span class="lesson-meta">30 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/convo-oikogeneia/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Η οικογένειά μου — My Family</span><span class="lesson-meta">79 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/theme-arrostaino/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Όταν αρρωσταίνω στην Ελλάδα — When I Get Sick in Greece</span><span class="lesson-meta">93 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <a href="/theme-psonizo/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Ψωνίζω στην Ελλάδα — Shopping in Greece</span><span class="lesson-meta">100 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('anthropoi')" aria-expanded="false">
+              <span class="accordion-title">Οι άνθρωποι — People</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">2 weeks</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="anthropoi">
+              <div class="lesson-list">
+                  <a href="/theme-anthropoi-week1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 1 — Η εμφάνιση (Appearance)</span><span class="lesson-meta">43 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-anthropoi-week2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 2 — Ο χαρακτήρας (Character)</span><span class="lesson-meta">51 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+              </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('eleftheros')" aria-expanded="false">
+              <span class="accordion-title">Ελεύθερος χρόνος — Free Time</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">3 weeks</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="eleftheros">
+              <div class="lesson-list">
+                  <a href="/theme-eleftheros-week1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 1</span><span class="lesson-meta">38 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-eleftheros-week2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 2</span><span class="lesson-meta">48 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-eleftheros-week3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 3</span><span class="lesson-meta">24 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+              </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('mageirevo')" aria-expanded="false">
+              <span class="accordion-title">Μαγειρεύω — Cooking</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">3 weeks</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="mageirevo">
+              <div class="lesson-list">
+                  <a href="/theme-mageirevo-week1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 1</span><span class="lesson-meta">46 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-mageirevo-week2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 2</span><span class="lesson-meta">103 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-mageirevo-week3/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 3</span><span class="lesson-meta">91 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+              </div>
+            </div>
+          </div>
+          <div class="accordion nested">
+            <button class="accordion-header" onclick="toggleSection('epanalipsi')" aria-expanded="false">
+              <span class="accordion-title">Επανάληψη — Revision</span>
+              <span class="accordion-meta">
+                <span class="accordion-count">2 weeks</span>
+                <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4"/></svg>
+              </span>
+            </button>
+            <div class="accordion-body" id="epanalipsi">
+              <div class="lesson-list">
+                  <a href="/theme-epanalipsi-week1/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 1 — Οι άνθρωποι (People)</span><span class="lesson-meta">60 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+                  <a href="/theme-epanalipsi-week2/" class="lesson-card"><div class="lesson-info"><span class="lesson-title">Week 2 — Ελεύθερος χρόνος (Free Time)</span><span class="lesson-meta">63 cards</span></div><div class="lesson-arrow"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div></a>
+              </div>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -146,12 +392,36 @@
   </footer>
 </div>
 <script>
+function refreshParents(el) {
+  var p = el.parentElement ? el.parentElement.closest('.accordion-body') : null;
+  while (p) {
+    if (p.classList.contains('open')) { p.style.maxHeight = 'none'; }
+    p = p.parentElement ? p.parentElement.closest('.accordion-body') : null;
+  }
+}
 function toggleSection(id) {
-  const body = document.getElementById(id);
-  const header = body.previousElementSibling;
-  const isOpen = body.classList.contains('open');
-  if (isOpen) { body.classList.remove('open'); header.setAttribute('aria-expanded', 'false'); }
-  else { body.classList.add('open'); header.setAttribute('aria-expanded', 'true'); }
+  var body = document.getElementById(id);
+  var header = body.previousElementSibling;
+  var isOpen = body.classList.contains('open');
+  if (isOpen) {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    requestAnimationFrame(function () {
+      body.classList.remove('open');
+      body.style.maxHeight = '0px';
+    });
+    header.setAttribute('aria-expanded', 'false');
+  } else {
+    body.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    header.setAttribute('aria-expanded', 'true');
+    body.addEventListener('transitionend', function h(e) {
+      if (e.propertyName === 'max-height' && body.classList.contains('open')) {
+        body.style.maxHeight = 'none';
+      }
+      body.removeEventListener('transitionend', h);
+    });
+  }
+  refreshParents(body);
 }
 </script>
 </body>
