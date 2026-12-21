@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Units 1 and 2 Verbs · Polylogue Flashcards</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: #1a1a1a;
+  }
+
+  #app { width: 100%; max-width: 520px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .logo {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1a1a1a;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .deck-tag {
+    font-size: 12px;
+    color: #888;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    padding: 4px 12px;
+    border-radius: 99px;
+  }
+
+  .intro {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-wrap { margin-bottom: 1rem; }
+
+  .progress-bar {
+    height: 3px;
+    background: #e5e5e5;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #1D9E75;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #888;
+    margin-top: 6px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem 1.5rem;
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 4px;
+  }
+
+  .present-row { display: flex; align-items: center; gap: 8px; }
+
+  .present { font-size: 34px; font-weight: 600; line-height: 1.2; }
+
+  .present.cue-english { font-size: 28px; }
+
+  .english { font-size: 15px; color: #777; margin-top: 4px; }
+  .english:empty { display: none; }
+
+  .prompt {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+    margin: 1.25rem 0 0.75rem;
+  }
+
+  .forms { display: flex; flex-direction: column; gap: 8px; }
+
+  .form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    padding: 10px 10px 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: #f7f7f5;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+
+  button.form-row { cursor: pointer; }
+  button.form-row:hover { background: #f0f0ec; }
+
+  .form-row.shown { background: #eef8f4; }
+
+  .form-name { font-size: 13px; color: #888; }
+
+  .tap { font-size: 14px; color: #aaa; padding-right: 6px; }
+
+  .val-wrap { display: flex; align-items: center; gap: 4px; text-align: right; }
+
+  .form-val { font-size: 21px; font-weight: 600; }
+
+  .same { display: block; font-size: 12px; font-weight: 400; color: #999; }
+
+  .note { font-size: 13px; color: #777; line-height: 1.5; margin-top: 12px; }
+
+  .speak {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: #1D9E75;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .speak:hover { background: #e2f3ec; }
+  .speak svg { width: 20px; height: 20px; }
+
+  .actions { display: flex; gap: 8px; margin-top: 1.25rem; }
+
+  .btn {
+    flex: 1;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    color: #1a1a1a;
+    cursor: pointer;
+  }
+
+  .btn.primary { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+  .btn.again { color: #b4532a; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  .restart {
+    display: block;
+    margin: 1rem auto 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 13px;
+    color: #999;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .done { text-align: center; padding: 2.5rem 1.5rem; }
+  .done h2 { font-size: 22px; margin-bottom: 0.5rem; }
+  .done p { font-size: 15px; color: #666; line-height: 1.5; margin-bottom: 1.5rem; }
+  .done .btn { display: block; width: 100%; margin-bottom: 8px; text-decoration: none; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="logo" href="/academy/">Polylogue</a>
+    <span class="deck-tag">Units 1 and 2 · Verbs</span>
+  </header>
+
+  <p class="intro" id="intro"></p>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+    <div class="progress-text"><span id="right-text"></span><span id="left-text"></span></div>
+  </div>
+
+  <div id="study-view">
+    <div class="card">
+      <div class="label" id="cue-label"></div>
+      <div class="present-row">
+        <div class="present" id="present"></div>
+        <button class="speak hidden" id="present-speak" aria-label="Listen"></button>
+      </div>
+      <div class="english" id="english"></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="forms" id="forms"></div>
+      <p class="note hidden" id="note"></p>
+      <div class="actions">
+        <button class="btn again" id="again">Again</button>
+        <button class="btn primary" id="got">Got it</button>
+      </div>
+    </div>
+    <button class="restart" id="restart">Start again</button>
+  </div>
+
+  <div id="done-view" class="card done hidden">
+    <h2 id="done-title"></h2>
+    <p>You got every verb right.</p>
+    <button class="btn primary" id="go-again">Go again</button>
+    <a class="btn" href="/academy/">Back to the flashcards</a>
+  </div>
+</div>
+
+<script>
+const VERBS = [{"key": "κάνω", "english": "I do, I make", "open": "κάνω", "closed": "κάνω", "never": true}, {"key": "θέλω", "english": "I want", "open": "θέλω", "closed": "θέλω", "never": true}, {"key": "έχω", "english": "I have", "open": "έχω", "closed": "έχω", "never": true}, {"key": "ξέρω", "english": "I know", "open": "ξέρω", "closed": "ξέρω", "never": true}, {"key": "περιμένω", "english": "I wait", "open": "περιμένω", "closed": "περιμένω", "never": true}, {"key": "είμαι", "english": "I am", "open": "είμαι", "closed": "είμαι", "never": true}, {"key": "γράφω", "english": "I write", "open": "γράφω", "closed": "γράψω", "never": false}, {"key": "επιστρέφω", "english": "I return, I come back", "open": "επιστρέφω", "closed": "επιστρέψω", "never": false}, {"key": "δουλεύω", "english": "I work", "open": "δουλεύω", "closed": "δουλέψω", "never": false}, {"key": "ταξιδεύω", "english": "I travel", "open": "ταξιδεύω", "closed": "ταξιδέψω", "never": false}, {"key": "μαγειρεύω", "english": "I cook", "open": "μαγειρεύω", "closed": "μαγειρέψω", "never": false}, {"key": "πιστεύω", "english": "I believe", "open": "πιστεύω", "closed": "πιστέψω", "never": false}, {"key": "αγοράζω", "english": "I buy", "open": "αγοράζω", "closed": "αγοράσω", "never": false}, {"key": "αρχίζω", "english": "I start", "open": "αρχίζω", "closed": "αρχίσω", "never": false}, {"key": "καπνίζω", "english": "I smoke", "open": "καπνίζω", "closed": "καπνίσω", "never": false}, {"key": "αλλάζω", "english": "I change", "open": "αλλάζω", "closed": "αλλάξω", "never": false}, {"key": "παίζω", "english": "I play", "open": "παίζω", "closed": "παίξω", "never": false}, {"key": "μαθαίνω", "english": "I learn", "open": "μαθαίνω", "closed": "μάθω", "never": false}, {"key": "καταλαβαίνω", "english": "I understand", "open": "καταλαβαίνω", "closed": "καταλάβω", "never": false}, {"key": "κατεβαίνω", "english": "I go down, I get off", "open": "κατεβαίνω", "closed": "κατέβω", "never": false}, {"key": "φέρνω", "english": "I bring", "open": "φέρνω", "closed": "φέρω", "never": false}, {"key": "καταφέρνω", "english": "I manage", "open": "καταφέρνω", "closed": "καταφέρω", "never": false}, {"key": "παίρνω", "english": "I take", "open": "παίρνω", "closed": "πάρω", "never": false}, {"key": "πίνω", "english": "I drink", "open": "πίνω", "closed": "πιω", "never": false}, {"key": "τελειώνω", "english": "I finish", "open": "τελειώνω", "closed": "τελειώσω", "never": false}, {"key": "φτάνω", "english": "I arrive", "open": "φτάνω", "closed": "φτάσω", "never": false}, {"key": "κρυώνω", "english": "I'm cold, I get cold", "open": "κρυώνω", "closed": "κρυώσω", "never": false}];
+const AUDIO = {"κάνω|open": "hypertts-f7986fe421a874ef32c90e0152ab10eda9380fadd954a682443aaf13.mp3", "θέλω|open": "hypertts-d0d2be7c166c3eee649127cbc58d475cebc7c7739873ed1ec7df51c9.mp3", "έχω|open": "hypertts-148840da812c4b2e84f59616b992e0f317e99ddd806c952809365983.mp3", "ξέρω|open": "hypertts-3c1a65415f683d021400d72ae5f6c5dbf1431c7f0b3a05bb42ea5d5a.mp3", "περιμένω|open": "hypertts-b073899cec107ef843b7d1343d6905e9d83aebfa90ea2e9ba4e8a306.mp3", "είμαι|open": "hypertts-8ab38ad35152a54786c6cab7dd1063f404d81d80da7159b97c6dade7.mp3", "γράφω|open": "hypertts-0ba08a2767303b4ee044be5ff533e173f7c68a30f7e10a7918172db5.mp3", "γράφω|closed": "hypertts-5e4ec43f81052aa87726f64bc6b30d676a5581856a41e7a91d0d67bd.mp3", "επιστρέφω|open": "hypertts-597f4054dee7763511f851097011cd789f2902afaf31d90e488d8ac9.mp3", "επιστρέφω|closed": "hypertts-389cb9314a47849cebea2f3d5a918bd75560d4d75e34c6260db46c33.mp3", "δουλεύω|open": "hypertts-1266784eb10eaa66659937a782f6e471b441228876ccfa22505287e4.mp3", "δουλεύω|closed": "hypertts-f97f60e4521d151af3f2a696e8769bc0dbf60249aa933cfec060f3cd.mp3", "ταξιδεύω|open": "hypertts-31f4a07839a63da48b023134aff949f23938d0afbeeb807cf9665dd8.mp3", "ταξιδεύω|closed": "hypertts-6f3228b812efe9161032b63d9f3aa1802f628da538dd2d1199b76c09.mp3", "μαγειρεύω|open": "hypertts-626774c3e881738ae99b78fadac14d90e319efa162ca2585f1fcff7e.mp3", "μαγειρεύω|closed": "hypertts-96791d421e40da59b3632a0a550449bb1b7f116c48a0c72554e703fc.mp3", "πιστεύω|open": "hypertts-9a383696118f11341a23438c405cf82612e6289b7563bd2b7e716604.mp3", "πιστεύω|closed": "hypertts-b1055c589e999893348b8308648fb43e9463dd472cb6135a5734b9d2.mp3", "αγοράζω|open": "hypertts-f737db0f5c60d2f1165dc15f30ac1c9975dec6f6cce64a1a3b18682b.mp3", "αγοράζω|closed": "hypertts-bbb6d3db5b41515771050e1bd24fc40d1c6bf904254e8fb5c887f578.mp3", "αρχίζω|open": "hypertts-dd3f2002aff3831e62561e7c131a9ce000b12dc2750d68aed914a914.mp3", "αρχίζω|closed": "hypertts-0e59b92290a1a3587c3b4591bb6203322ed1983cac812cce49a92818.mp3", "καπνίζω|open": "hypertts-272fd88318f3f39714accc548d8467ab436f5dfd871ff3a49768c1d6.mp3", "καπνίζω|closed": "hypertts-43b04d9271fc25dedbccb4a9b210900c057add73e5af2b9afb5e2a70.mp3", "αλλάζω|open": "hypertts-ee279bd0a2b56c7c284ed6ab68d80f00c21a738f82fae6388f3c4336.mp3", "αλλάζω|closed": "hypertts-92595176ae92f9a955c73f6877c161e4b1bba812486cd61423746bab.mp3", "παίζω|open": "hypertts-1fd521e874dca3a0333634830bb87d025fed3657cdf0d79966867f00.mp3", "παίζω|closed": "hypertts-5ad0878cb691acff5a6be80d55596133fb9cbd07a80b0b69d4bc91b1.mp3", "μαθαίνω|open": "hypertts-3c445388f01ff6251b5531266ca682f077fa6ccb64cfce8388527993.mp3", "μαθαίνω|closed": "hypertts-5bae6e2e216c972185516fe3622c04c207610a65e50710065e99e150.mp3", "καταλαβαίνω|open": "hypertts-5a54d3ef2df12b7785a53bfd958c6344b1baa5e3ca99bff79ab52fa2.mp3", "καταλαβαίνω|closed": "hypertts-080ab1d2a2fdd99144a710ab297d27ce81be1af9336c5df3a89b56f7.mp3", "κατεβαίνω|open": "hypertts-7ac11b6d35b5bd2904cd14d9c09d75f7e2d7f433c06d33167bd860d7.mp3", "κατεβαίνω|closed": "hypertts-46a58e97436d159ae50763a3f4a263d58ee549b0b41d332f6447a535.mp3", "φέρνω|open": "hypertts-a1f1f2e52511197682dcfb543908de99a5984df0a5cbdc2d47dfdccf.mp3", "φέρνω|closed": "hypertts-3e825536207f3ca4a74d5be4a112f5856b0cbc8b6a8339d299994cf3.mp3", "καταφέρνω|open": "hypertts-56dfc4b8d6297e7e1e91403a5381cc98b042eeddf874f6ead77bd9b1.mp3", "καταφέρνω|closed": "hypertts-863ccc8b2b077654e881fa4665c71046a44b0606be867e7f12b5ec1b.mp3", "παίρνω|open": "hypertts-de81fb0f5fa49d85379f1eddae0d2bba12c9caa06612abdc1c26d863.mp3", "παίρνω|closed": "hypertts-bec54fb5dc8426e3b7d897219b8bb53c1fa33dc4d55c39a234f17d11.mp3", "πίνω|open": "hypertts-17fa5ebbaa7a72c659b52026e3211c28c4bd3bf1c111c0b51ee843c5.mp3", "πίνω|closed": "hypertts-872026123c177e62421281f5a46362d9c556b0180b603ead496133d8.mp3", "τελειώνω|open": "hypertts-d1bbdd75c62efe4ea678ad26ca31bee79bc7bbf8b4700f76bba010ff.mp3", "τελειώνω|closed": "hypertts-ca3d6f3d6f80efcbf27a1713bb9985d075f0fca955d646cd90306684.mp3", "φτάνω|open": "hypertts-ace98204ef2ebff2407ff7ff15829eb96e74d7b088ac5118d881fe4d.mp3", "φτάνω|closed": "hypertts-c146834b52e00cd0cf8a5c7444f63f186ce9c1b11a75f1b86e3c3a08.mp3", "κρυώνω|open": "hypertts-8daa77482765d4dc0e26e657dc76edc48da1b313f94aff82fcab73ff.mp3", "κρυώνω|closed": "hypertts-f8db0ccbfd0df431b48dd43cb3e8ff6dc6cb5862e22f2997452b7771.mp3"};
+const STORE_KEY = 'polylogue-term1-verbs-v1';
+const DECK = {"cue": "english", "cueLabel": "English", "forms": ["open", "closed"], "names": {"open": "Open form", "closed": "Closed form"}, "same": {"closed": "same as the open form"}, "prompt": "Say the open form and the closed form out loud.", "intro": "Say the forms out loud, then tap each one to check it and hear it. Haven’t done the closed form yet? Just check the open form."};
+
+const FORMS = DECK.forms;
+const FORM_NAMES = DECK.names;
+const SAME = DECK.same;
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+const $ = id => document.getElementById(id);
+
+let store = loadStore();
+let current = null;
+let shown = new Set();
+let player = null;
+
+function loadStore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (saved && typeof saved === 'object') return saved;
+  } catch (e) {}
+  return {};
+}
+
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+function newRound() {
+  store.queue = shuffle(VERBS.map((v, i) => i));
+}
+
+function roundIsValid() {
+  return Array.isArray(store.queue) && store.queue.every(i => Number.isInteger(i) && VERBS[i]);
+}
+
+function restartRound() {
+  newRound();
+  saveStore();
+  nextCard();
+}
+
+function updateProgress() {
+  const total = VERBS.length;
+  const left = store.queue.length;
+  $('fill').style.width = ((total - left) / total * 100) + '%';
+  $('right-text').textContent = (total - left) + ' of ' + total + ' right';
+  $('left-text').textContent = left ? left + ' left' : '';
+}
+
+// Verbs that never change reuse a recording: their closed form sounds like
+// the present (or the open form), and both pasts are one past.
+function audioFor(v, form) {
+  let f = form;
+  if (v.never) {
+    if (form === 'closed') f = DECK.cue === 'present' ? 'present' : 'open';
+    else if (form === 'openPast' || form === 'closedPast') f = 'past';
+  }
+  const name = AUDIO[v.key + '|' + f];
+  return name ? 'audio/' + name : null;
+}
+
+function play(src) {
+  if (!src) return;
+  try {
+    if (player) player.pause();
+    player = new Audio(src);
+    player.play().catch(() => {});
+  } catch (e) {}
+}
+
+function speakButton(src) {
+  const b = document.createElement('button');
+  b.className = 'speak';
+  b.setAttribute('aria-label', 'Listen');
+  b.innerHTML = SPEAKER;
+  b.onclick = () => play(src);
+  return b;
+}
+
+function nextCard() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  updateProgress();
+  if (!store.queue.length) { showDone(); return; }
+  $('done-view').classList.add('hidden');
+  $('study-view').classList.remove('hidden');
+  current = VERBS[store.queue[0]];
+  shown = new Set();
+  renderCard();
+}
+
+function renderCard() {
+  const v = current;
+  const english = DECK.cue === 'english';
+  $('present').textContent = english ? v.english : v.present;
+  $('present').classList.toggle('cue-english', english);
+  $('english').textContent = english ? '' : v.english;
+
+  const ps = $('present-speak');
+  const src = english ? null : audioFor(v, 'present');
+  ps.innerHTML = SPEAKER;
+  ps.classList.toggle('hidden', !src);
+  ps.onclick = () => play(src);
+
+  const box = $('forms');
+  box.innerHTML = '';
+  FORMS.forEach(f => {
+    const row = document.createElement('button');
+    row.className = 'form-row';
+    row.id = 'row-' + f;
+    const name = document.createElement('span');
+    name.className = 'form-name';
+    name.textContent = FORM_NAMES[f];
+    const tap = document.createElement('span');
+    tap.className = 'tap';
+    tap.textContent = 'Tap to show';
+    row.appendChild(name);
+    row.appendChild(tap);
+    row.onclick = () => reveal(f);
+    box.appendChild(row);
+  });
+
+  $('note').classList.add('hidden');
+  updateButtons();
+}
+
+function reveal(f) {
+  if (shown.has(f)) return;
+  shown.add(f);
+  const v = current;
+
+  const row = document.createElement('div');
+  row.className = 'form-row shown';
+  row.id = 'row-' + f;
+  const name = document.createElement('span');
+  name.className = 'form-name';
+  name.textContent = FORM_NAMES[f];
+  const wrap = document.createElement('span');
+  wrap.className = 'val-wrap';
+  const val = document.createElement('span');
+  val.className = 'form-val';
+  val.textContent = v[f];
+  if (v.never && SAME[f]) {
+    const s = document.createElement('span');
+    s.className = 'same';
+    s.textContent = SAME[f];
+    val.appendChild(s);
+  }
+  wrap.appendChild(val);
+  const src = audioFor(v, f);
+  if (src) wrap.appendChild(speakButton(src));
+  row.appendChild(name);
+  row.appendChild(wrap);
+  $('row-' + f).replaceWith(row);
+  play(src);
+
+  if (v.notes && v.notes[f]) {
+    $('note').textContent = v.notes[f];
+    $('note').classList.remove('hidden');
+  }
+  updateButtons();
+}
+
+function revealNext() {
+  const f = FORMS.find(f => !shown.has(f));
+  if (f) reveal(f);
+}
+
+function updateButtons() {
+  const none = shown.size === 0;
+  $('again').disabled = none;
+  $('got').disabled = none;
+}
+
+function markRight() {
+  if (!shown.size) return;
+  store.queue.shift();
+  saveStore();
+  nextCard();
+}
+
+// Again keeps the same verb, with its forms hidden again. Only Got it moves on.
+function markAgain() {
+  if (!shown.size) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  shown = new Set();
+  renderCard();
+}
+
+function showDone() {
+  $('study-view').classList.add('hidden');
+  $('done-view').classList.remove('hidden');
+  $('done-title').textContent = 'All ' + VERBS.length + ' right 🎉';
+}
+
+$('again').onclick = markAgain;
+$('got').onclick = markRight;
+$('restart').onclick = restartRound;
+$('go-again').onclick = restartRound;
+
+document.addEventListener('keydown', e => {
+  if ($('study-view').classList.contains('hidden')) return;
+  if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === ' ') { e.preventDefault(); revealNext(); }
+  else if (e.key === 'Enter') { e.preventDefault(); markRight(); }
+  else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') markAgain();
+});
+
+$('intro').textContent = DECK.intro;
+$('cue-label').textContent = DECK.cueLabel;
+$('prompt').textContent = DECK.prompt;
+
+if (!roundIsValid()) newRound();
+saveStore();
+nextCard();
+</script>
+</body>
+</html>
